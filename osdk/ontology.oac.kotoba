@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-animeka
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.animekaproduction.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-animeka")
+  (:iri-base "https://itonami.cloud/ns/animeka-production#")
+
+  (class :animeka-production/AnimekaActor
+    (:extends [:kotoba/Resource])
+    (:implements [:animeka-production/DomainGovernedArtifact])
+    (:primary-key :animeka-production/entityId)
+    (:required [:animeka-production/entityId :animeka-production/actorName :animeka-production/procartId :animeka-production/voiceActor :animeka-production/isActive])
+    (:invariant "A cut must belong to exactly one storyboard and must have a non-zero frameCount.")
+    (:meaning "Atomic production unit"))
+
+  (class :animeka-production/AnimekaScript
+    (:extends [:kotoba/Resource])
+    (:implements [:animeka-production/DomainGovernedArtifact])
+    (:primary-key :animeka-production/entityId)
+    (:required [:animeka-production/entityId :animeka-production/scriptTitle :animeka-production/sourceWork :animeka-production/stage :animeka-production/revisionCount :animeka-production/lastModified])
+    (:invariant "Pipeline stages must follow the canonical 12-stage order from 原作 through 音響 with no stage skipped.")
+    (:meaning "Ordered stage progression"))
+
+  (class :animeka-production/AnimekaCut
+    (:extends [:kotoba/Resource])
+    (:implements [:animeka-production/DomainGovernedArtifact])
+    (:primary-key :animeka-production/entityId)
+    (:required [:animeka-production/entityId :animeka-production/cutNumber :animeka-production/frameCount :animeka-production/durationSeconds :animeka-production/ipfsCid :animeka-production/reviewStatus])
+    (:invariant "Each AnimekaActor must have a valid procartId linking to its ProCart character definition.")
+    (:meaning "Character identity binding"))
+
+  (class :animeka-production/AnimekaStoryboard
+    (:extends [:kotoba/Resource])
+    (:implements [:animeka-production/DomainGovernedArtifact])
+    (:primary-key :animeka-production/entityId)
+    (:required [:animeka-production/entityId :animeka-production/sceneNumber :animeka-production/layoutStage :animeka-production/cutCount :animeka-production/isApproved])
+    (:invariant "A cut cannot advance to the next pipeline stage unless it has an associated review with approvalLevel of approved.")
+    (:meaning "Quality control gate"))
+
+  (class :animeka-production/AnimekaReview
+    (:extends [:kotoba/Resource])
+    (:implements [:animeka-production/DomainGovernedArtifact])
+    (:primary-key :animeka-production/entityId)
+    (:required [:animeka-production/entityId :animeka-production/reviewerName :animeka-production/targetType :animeka-production/approvalLevel :animeka-production/reviewNotes :animeka-production/reviewedAt])
+    (:invariant "Every cut with rendered media must have a valid ipfsCid pointing to its content on IPFS.")
+    (:meaning "Distributed media reference"))
+
+  (class :animeka-production/AnimekaPipelineStage
+    (:extends [:kotoba/Resource])
+    (:implements [:animeka-production/DomainGovernedArtifact])
+    (:primary-key :animeka-production/entityId)
+    (:required [:animeka-production/entityId :animeka-production/stageName :animeka-production/stageOrder :animeka-production/graphId :animeka-production/isActive :animeka-production/completedCount])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A stage in the 12-stage anime production pipeline (原作 → 脚本 → 絵コンテ → レイアウト → 原画 → 動画 → 色指定 → 仕上げ → 背景 → 撮影 → 編集 → 音響)."))
+
+  (relation :animeka-production/cutBelongsToStoryboard
+    (:from :animeka-production/AnimekaCut)
+    (:to :animeka-production/AnimekaStoryboard)
+    (:foreign-key :animeka-production/entityId))
+
+  (relation :animeka-production/cutReviewedBy
+    (:from :animeka-production/AnimekaCut)
+    (:to :animeka-production/AnimekaReview)
+    (:foreign-key :animeka-production/entityId))
+
+  (relation :animeka-production/actorAppearsInCut
+    (:from :animeka-production/AnimekaActor)
+    (:to :animeka-production/AnimekaCut)
+    (:foreign-key :animeka-production/entityId))
+
+  (relation :animeka-production/scriptDecomposedIntoStoryboard
+    (:from :animeka-production/AnimekaScript)
+    (:to :animeka-production/AnimekaStoryboard)
+    (:foreign-key :animeka-production/entityId))
+
+  (relation :animeka-production/pipelineStageGovernsCut
+    (:from :animeka-production/AnimekaPipelineStage)
+    (:to :animeka-production/AnimekaCut)
+    (:foreign-key :animeka-production/entityId))
+
+  (action :animeka-production/approve-cut
+    (:target :animeka-production/AnimekaCut)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Marks a cut as approved after review, advancing it to the next pipeline stage."))
+
+  (action :animeka-production/assign-actor-to-cut
+    (:target :animeka-production/AnimekaCut)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Links a character actor to a specific cut for rendering and voice recording."))
+
+  (action :animeka-production/submit-script-revision
+    (:target :animeka-production/AnimekaScript)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates a new revision of a script and increments the revision count."))
+
+  (action :animeka-production/complete-pipeline-stage
+    (:target :animeka-production/AnimekaPipelineStage)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Marks all artifacts in a pipeline stage as completed and advances to the next stage."))
+
+  (action :animeka-production/flag-cut-for-review
+    (:target :animeka-production/AnimekaCut)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Flags a cut for review in the ReviewRoom, setting its review status to pending."))
+
+)

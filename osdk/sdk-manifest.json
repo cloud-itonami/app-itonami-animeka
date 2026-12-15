@@ -1,0 +1,86 @@
+{
+  "ontologyRid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-animeka-v1",
+  "ontologyApiName": "cloudItonamiAppItonamiAnimeka",
+  "ontologySha256": "aa77a87c4e72c2ff0e27b6b8cf1afc6528d9528756e0567f4dd2819ee637beaf",
+  "ontologyMetadataSha256": "210ff27a9915845f7a64badc59980d2bfc02c6245228f5a37165e9af1cde661c",
+  "sdkTreeSha256": "e9b164761f321d9a847c5104ff4d5f7e9139e678cae3e887dd23ae4e5ead5c5d",
+  "fileCount": 19,
+  "files": [
+    {
+      "path": "sdk/OntologyMetadata.ts",
+      "sha256": "e55c5dadcb124b84c28207564a2f90b32b1d76a01d66776e37cd8c5d43345b3d"
+    },
+    {
+      "path": "sdk/index.ts",
+      "sha256": "961f764e44bdf7bc2f421df225c48078831567a5d01a584cf2582d99ef7c7178"
+    },
+    {
+      "path": "sdk/ontology/actions.ts",
+      "sha256": "d703df7e2b221ffb9ab647d6029ef481b346fdb7386806aece6f1d9e2781de07"
+    },
+    {
+      "path": "sdk/ontology/actions/approveCut.ts",
+      "sha256": "df0504248618c851661bd4388fd2437ca18bbb18234261eaac5002ab846e72d3"
+    },
+    {
+      "path": "sdk/ontology/actions/assignActorToCut.ts",
+      "sha256": "f405bbb69136be90ddf9ca31382c8deedbdd3e17d127c62faec88eaf9d1fb822"
+    },
+    {
+      "path": "sdk/ontology/actions/completePipelineStage.ts",
+      "sha256": "b908437cdddb1de7cfa0b9b373482e62ba3d4ce972fd962b19b38cc37c8982e6"
+    },
+    {
+      "path": "sdk/ontology/actions/flagCutForReview.ts",
+      "sha256": "5a8c7bf7b132f78c5976e7127ce580f148fd284070e925fe106731dff5715dbb"
+    },
+    {
+      "path": "sdk/ontology/actions/submitScriptRevision.ts",
+      "sha256": "ae965f9a413049c830bb9c00a68466ee7a430c4820c6213cbac9f9ed92524957"
+    },
+    {
+      "path": "sdk/ontology/agents.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    },
+    {
+      "path": "sdk/ontology/interfaces.ts",
+      "sha256": "880015bae18831f601d8d4b2bac91a534e2cc2b1b79c6e75658dbf90cf86e3b5"
+    },
+    {
+      "path": "sdk/ontology/interfaces/DomainGovernedArtifact.ts",
+      "sha256": "183e5de4829b6dc723d76e6f68150b3c2e68c191bc20f7fe8b99828d554215e5"
+    },
+    {
+      "path": "sdk/ontology/objects.ts",
+      "sha256": "7486cddcc2b5a0e6c209b602d0a8767d3c20fe14da53683bbb5f12a3fda4d69f"
+    },
+    {
+      "path": "sdk/ontology/objects/AnimekaActor.ts",
+      "sha256": "5c7add5cdc21aee02cea825339ccbf68c4c2a446d92af7010837bc0c52af7e33"
+    },
+    {
+      "path": "sdk/ontology/objects/AnimekaCut.ts",
+      "sha256": "ccd2f1cdd16f7371072721a84680fcdc3069cafd6f318ec7047960b6a5a0048a"
+    },
+    {
+      "path": "sdk/ontology/objects/AnimekaPipelineStage.ts",
+      "sha256": "28dbdf41b217733037c0e0663c59075dd176a73fede4ebf3718fdb4288f8e488"
+    },
+    {
+      "path": "sdk/ontology/objects/AnimekaReview.ts",
+      "sha256": "cd729668c0908905e7fbad8814108b3fd7e2a191d257b6bfc760599005fc0807"
+    },
+    {
+      "path": "sdk/ontology/objects/AnimekaScript.ts",
+      "sha256": "0210c3dd9c1109bb5b4fa46ed1e32e74f8e4a031f1d1df884971c35cd13c0a3d"
+    },
+    {
+      "path": "sdk/ontology/objects/AnimekaStoryboard.ts",
+      "sha256": "065cdf62d2a49d7dca5e992d805c80c2728c5cc111a921e2e6ae7b9b5da4085c"
+    },
+    {
+      "path": "sdk/ontology/queries.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    }
+  ]
+}
