@@ -1,9 +1,9 @@
 export {
   approveCut,
-  assignActorToCut,
-  completePipelineStage,
-  flagCutForReview,
-  submitScriptRevision,
+  openReviewSession,
+  publishKotobaWork,
+  registerActor,
+  syncPipelineBoard,
 } from './ontology/actions.js';
 export * as $Actions from './ontology/actions.js';
 export {} from './ontology/agents.js';
@@ -13,10 +13,12 @@ export * as $Interfaces from './ontology/interfaces.js';
 export {
   AnimekaActor,
   AnimekaCut,
-  AnimekaPipelineStage,
-  AnimekaReview,
-  AnimekaScript,
-  AnimekaStoryboard,
+  AnimekaPipelineBoard,
+  AnimekaReviewRoom,
+  AnimekaScene,
+  RepositoryAnchor,
+  KotobaPublication,
+  SekaiShushuDomain,
 } from './ontology/objects.js';
 export * as $Objects from './ontology/objects.js';
 export {} from './ontology/queries.js';

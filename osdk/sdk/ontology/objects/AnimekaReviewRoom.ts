@@ -2,7 +2,6 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { AnimekaCut } from './AnimekaCut.js';
-import type { AnimekaScript } from './AnimekaScript.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -16,26 +15,41 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace AnimekaStoryboard {
+export namespace AnimekaReviewRoom {
   export type PropertyKeys =
+    | 'approvalRate'
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'cutCount'
+    | 'cutsUnderReview'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isApproved'
-    | 'layoutStage'
-    | 'sceneNumber'
+    | 'isSessionOpen'
+    | 'ontologyVerificationState'
+    | 'openedAt'
+    | 'repositoryAnchorId'
+    | 'reviewSessionName'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly cuts: $SingleLinkAccessor<AnimekaCut>;
-    readonly sourceScripts: $SingleLinkAccessor<AnimekaScript>;
+    readonly evaluatedCuts: AnimekaCut.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'ApprovalRate'
+     */
+    readonly approvalRate: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -45,9 +59,9 @@ export namespace AnimekaStoryboard {
     /**
      *   property status: active
      *
-     *   display name: 'CutCount'
+     *   display name: 'CutsUnderReview'
      */
-    readonly cutCount: $PropType['integer'] | undefined;
+    readonly cutsUnderReview: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -75,21 +89,33 @@ export namespace AnimekaStoryboard {
     /**
      *   property status: active
      *
-     *   display name: 'IsApproved'
+     *   display name: 'IsSessionOpen'
      */
-    readonly isApproved: $PropType['boolean'] | undefined;
+    readonly isSessionOpen: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LayoutStage'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly layoutStage: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SceneNumber'
+     *   display name: 'OpenedAt'
      */
-    readonly sceneNumber: $PropType['integer'] | undefined;
+    readonly openedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ReviewSessionName'
+     */
+    readonly reviewSessionName: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -105,35 +131,35 @@ export namespace AnimekaStoryboard {
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<AnimekaStoryboard, AnimekaStoryboard.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<AnimekaReviewRoom, AnimekaReviewRoom.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof AnimekaStoryboard.Props = keyof AnimekaStoryboard.Props,
-  > = $Osdk.Instance<AnimekaStoryboard, OPTIONS, K>;
+    K extends keyof AnimekaReviewRoom.Props = keyof AnimekaReviewRoom.Props,
+  > = $Osdk.Instance<AnimekaReviewRoom, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof AnimekaStoryboard.Props = keyof AnimekaStoryboard.Props,
+    K extends keyof AnimekaReviewRoom.Props = keyof AnimekaReviewRoom.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface AnimekaStoryboard extends $ObjectTypeDefinition {
+export interface AnimekaReviewRoom extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'AnimekaStoryboard';
+  apiName: 'AnimekaReviewRoom';
   primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: AnimekaStoryboard.ObjectSet;
-    props: AnimekaStoryboard.Props;
-    linksType: AnimekaStoryboard.Links;
-    strictProps: AnimekaStoryboard.StrictProps;
+    objectSet: AnimekaReviewRoom.ObjectSet;
+    props: AnimekaReviewRoom.Props;
+    linksType: AnimekaReviewRoom.Links;
+    strictProps: AnimekaReviewRoom.StrictProps;
     requiredProps: 'entityId';
-    apiName: 'AnimekaStoryboard';
-    description: 'A storyboard (絵コンテ) document that decomposes a script into sequential cuts and scene layouts.';
-    displayName: 'Animeka Storyboard';
+    apiName: 'AnimekaReviewRoom';
+    description: 'A review session where cuts are evaluated by production actors before approval.';
+    displayName: 'Review Room';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -141,19 +167,30 @@ export interface AnimekaStoryboard extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      cuts: $ObjectMetadata.Link<AnimekaCut, false>;
-      sourceScripts: $ObjectMetadata.Link<AnimekaScript, false>;
+      evaluatedCuts: $ObjectMetadata.Link<AnimekaCut, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'ApprovalRate'
+       */
+      approvalRate: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -163,9 +200,9 @@ export interface AnimekaStoryboard extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CutCount'
+       *   display name: 'CutsUnderReview'
        */
-      cutCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      cutsUnderReview: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -193,21 +230,33 @@ export interface AnimekaStoryboard extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsApproved'
+       *   display name: 'IsSessionOpen'
        */
-      isApproved: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isSessionOpen: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LayoutStage'
+       *   display name: 'OntologyVerificationState'
        */
-      layoutStage: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SceneNumber'
+       *   display name: 'OpenedAt'
        */
-      sceneNumber: $PropertyDef<'integer', 'nullable', 'single'>;
+      openedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ReviewSessionName'
+       */
+      reviewSessionName: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -221,7 +270,7 @@ export interface AnimekaStoryboard extends $ObjectTypeDefinition {
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
     };
-    rid: 'ri.AnimekaStoryboard';
+    rid: 'ri.AnimekaReviewRoom';
     status: 'ACTIVE';
     titleProperty: 'entityId';
     type: 'object';
@@ -229,13 +278,13 @@ export interface AnimekaStoryboard extends $ObjectTypeDefinition {
   };
 }
 
-export const AnimekaStoryboard = {
+export const AnimekaReviewRoom = {
   type: 'object',
-  apiName: 'AnimekaStoryboard',
+  apiName: 'AnimekaReviewRoom',
   osdkMetadata: $osdkMetadata,
   primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.AnimekaStoryboard',
+    rid: 'ri.AnimekaReviewRoom',
   },
-} satisfies AnimekaStoryboard & { internalDoNotUseMetadata: { rid: string } } as AnimekaStoryboard;
+} satisfies AnimekaReviewRoom & { internalDoNotUseMetadata: { rid: string } } as AnimekaReviewRoom;

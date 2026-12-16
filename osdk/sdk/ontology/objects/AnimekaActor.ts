@@ -18,19 +18,23 @@ import type {
 export namespace AnimekaActor {
   export type PropertyKeys =
     | 'actorName'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
+    | 'graphId'
     | 'isActive'
-    | 'procartId'
+    | 'ontologyVerificationState'
+    | 'registeredAt'
+    | 'repositoryAnchorId'
+    | 'testCoverage'
     | 'updatedAt'
-    | 'validationDigest'
-    | 'voiceActor';
+    | 'validationDigest';
 
   export interface Links {
-    readonly cut: AnimekaCut.ObjectSet;
+    readonly processedCuts: AnimekaCut.ObjectSet;
   }
 
   export interface Props {
@@ -40,6 +44,12 @@ export namespace AnimekaActor {
      *   display name: 'ActorName'
      */
     readonly actorName: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -73,15 +83,39 @@ export namespace AnimekaActor {
     /**
      *   property status: active
      *
+     *   display name: 'GraphId'
+     */
+    readonly graphId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'IsActive'
      */
     readonly isActive: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ProcartId'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly procartId: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RegisteredAt'
+     */
+    readonly registeredAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TestCoverage'
+     */
+    readonly testCoverage: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -94,12 +128,6 @@ export namespace AnimekaActor {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'VoiceActor'
-     */
-    readonly voiceActor: $PropType['string'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -130,8 +158,8 @@ export interface AnimekaActor extends $ObjectTypeDefinition {
     strictProps: AnimekaActor.StrictProps;
     requiredProps: 'entityId';
     apiName: 'AnimekaActor';
-    description: 'A character actor managed in the animeka production system, represented by ProCart data and XRPC actor records.';
-    displayName: 'Animeka Actor';
+    description: 'A LangGraph StateGraph node representing a production role in the anime pipeline.';
+    displayName: 'Production Actor';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -139,13 +167,13 @@ export interface AnimekaActor extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      cut: $ObjectMetadata.Link<AnimekaCut, true>;
+      processedCuts: $ObjectMetadata.Link<AnimekaCut, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -157,6 +185,12 @@ export interface AnimekaActor extends $ObjectTypeDefinition {
        *   display name: 'ActorName'
        */
       actorName: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -190,15 +224,39 @@ export interface AnimekaActor extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'GraphId'
+       */
+      graphId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'IsActive'
        */
       isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ProcartId'
+       *   display name: 'OntologyVerificationState'
        */
-      procartId: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RegisteredAt'
+       */
+      registeredAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TestCoverage'
+       */
+      testCoverage: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -211,12 +269,6 @@ export interface AnimekaActor extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'VoiceActor'
-       */
-      voiceActor: $PropertyDef<'string', 'nullable', 'single'>;
     };
     rid: 'ri.AnimekaActor';
     status: 'ACTIVE';

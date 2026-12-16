@@ -8,14 +8,32 @@ import type {
 } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 
-export namespace submitScriptRevision {
+export namespace openReviewSession {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    approvalRate: {
+      displayName: 'ApprovalRate';
+      multiplicity: false;
+      nullable: false;
+      type: 'double';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
+    };
+    cutsUnderReview: {
+      displayName: 'CutsUnderReview';
+      multiplicity: false;
+      nullable: false;
+      type: 'integer';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -41,32 +59,32 @@ export namespace submitScriptRevision {
       nullable: false;
       type: 'string';
     };
-    lastModified: {
-      displayName: 'LastModified';
+    isSessionOpen: {
+      displayName: 'IsSessionOpen';
+      multiplicity: false;
+      nullable: true;
+      type: 'boolean';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    openedAt: {
+      displayName: 'OpenedAt';
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
     };
-    revisionCount: {
-      displayName: 'RevisionCount';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
       nullable: true;
-      type: 'integer';
-    };
-    scriptTitle: {
-      displayName: 'ScriptTitle';
-      multiplicity: false;
-      nullable: false;
       type: 'string';
     };
-    sourceWork: {
-      displayName: 'SourceWork';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    stage: {
-      displayName: 'Stage';
+    reviewSessionName: {
+      displayName: 'ReviewSessionName';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -86,10 +104,16 @@ export namespace submitScriptRevision {
   };
 
   /**
-   * Creates a new revision of a script and increments the revision count.
+   * Opens a new review room session for evaluating pending cuts.
    */
   export interface Params {
+    readonly approvalRate: ActionParam.PrimitiveType<'double'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly cutsUnderReview: ActionParam.PrimitiveType<'integer'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -99,15 +123,15 @@ export namespace submitScriptRevision {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly lastModified?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly isSessionOpen?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly revisionCount?: ActionParam.PrimitiveType<'integer'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly scriptTitle: ActionParam.PrimitiveType<'string'>;
+    readonly openedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly sourceWork: ActionParam.PrimitiveType<'string'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly stage: ActionParam.PrimitiveType<'string'>;
+    readonly reviewSessionName: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,68 +141,71 @@ export namespace submitScriptRevision {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Creates a new revision of a script and increments the revision count.
+     * Opens a new review room session for evaluating pending cuts.
      */
     applyAction<OP extends ApplyActionOptions>(
-      args: submitScriptRevision.Params,
+      args: openReviewSession.Params,
       options?: OP,
     ): Promise<ActionReturnTypeForOptions<OP>>;
 
     batchApplyAction<OP extends ApplyBatchActionOptions>(
-      args: ReadonlyArray<submitScriptRevision.Params>,
+      args: ReadonlyArray<openReviewSession.Params>,
       options?: OP,
     ): Promise<ActionReturnTypeForOptions<OP>>;
   }
 }
 
 /**
- * Creates a new revision of a script and increments the revision count.
+ * Opens a new review room session for evaluating pending cuts.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"double">} approvalRate
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
+ * @param {ActionParam.PrimitiveType<"integer">} cutsUnderReview
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"timestamp">} [lastModified]
- * @param {ActionParam.PrimitiveType<"integer">} [revisionCount]
- * @param {ActionParam.PrimitiveType<"string">} scriptTitle
- * @param {ActionParam.PrimitiveType<"string">} sourceWork
- * @param {ActionParam.PrimitiveType<"string">} stage
+ * @param {ActionParam.PrimitiveType<"boolean">} [isSessionOpen]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [openedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} reviewSessionName
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
-export interface submitScriptRevision extends ActionDefinition<submitScriptRevision.Signatures> {
+export interface openReviewSession extends ActionDefinition<openReviewSession.Signatures> {
   __DefinitionMetadata?: {
-    apiName: 'submitScriptRevision';
-    description: 'Creates a new revision of a script and increments the revision count.';
-    displayName: 'Submit Script Revision';
+    apiName: 'openReviewSession';
+    description: 'Opens a new review room session for evaluating pending cuts.';
+    displayName: 'Open Review Session';
     modifiedEntities: {
-      AnimekaScript: {
+      AnimekaReviewRoom: {
         created: true;
         modified: false;
       };
     };
-    parameters: submitScriptRevision.ParamsDefinition;
-    rid: 'ri.action.submit-script-revision';
+    parameters: openReviewSession.ParamsDefinition;
+    rid: 'ri.action.open-review-session';
     status: 'ACTIVE';
     type: 'action';
-    unsanitizedApiName: 'submit-script-revision';
+    unsanitizedApiName: 'open-review-session';
 
-    signatures: submitScriptRevision.Signatures;
+    signatures: openReviewSession.Signatures;
   };
-  apiName: 'submitScriptRevision';
+  apiName: 'openReviewSession';
   type: 'action';
-  unsanitizedApiName: 'submit-script-revision';
+  unsanitizedApiName: 'open-review-session';
   osdkMetadata: typeof $osdkMetadata;
 }
 
-export const submitScriptRevision: submitScriptRevision = {
-  apiName: 'submitScriptRevision',
+export const openReviewSession: openReviewSession = {
+  apiName: 'openReviewSession',
   type: 'action',
-  unsanitizedApiName: 'submit-script-revision',
+  unsanitizedApiName: 'open-review-session',
   osdkMetadata: $osdkMetadata,
 };

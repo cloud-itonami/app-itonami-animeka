@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,107 +34,101 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-animeka under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
 
-export const objAnimekaActor = defineObject({
-  apiName: "AnimekaActor",
-  displayName: "Animeka Actor",
-  pluralDisplayName: "Animeka Actors",
-  description: "A character actor managed in the animeka production system, represented by ProCart data and XRPC actor records.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    actorName: str(),
-    procartId: str(),
-    voiceActor: str(),
-    isActive: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objAnimekaScript = defineObject({
-  apiName: "AnimekaScript",
-  displayName: "Animeka Script",
-  pluralDisplayName: "Animeka Scripts",
-  description: "A script document in the anime production pipeline, covering the original work through screenplay stages.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    scriptTitle: str(),
-    sourceWork: str(),
-    stage: str(),
-    revisionCount: int(),
-    lastModified: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
 export const objAnimekaCut = defineObject({
   apiName: "AnimekaCut",
-  displayName: "Animeka Cut",
-  pluralDisplayName: "Animeka Cuts",
-  description: "The atomic production unit — a single shot or cut — containing frames, video, and metadata within the pipeline.",
+  displayName: "Cut (Shot)",
+  pluralDisplayName: "Cut (Shot)s",
+  description: "The atomic unit of anime production — a single shot or frame sequence, not a manga page/panel.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
@@ -140,101 +137,159 @@ export const objAnimekaCut = defineObject({
     cutNumber: int(),
     frameCount: int(),
     durationSeconds: dbl(),
-    ipfsCid: str(),
-    reviewStatus: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objAnimekaStoryboard = defineObject({
-  apiName: "AnimekaStoryboard",
-  displayName: "Animeka Storyboard",
-  pluralDisplayName: "Animeka Storyboards",
-  description: "A storyboard (絵コンテ) document that decomposes a script into sequential cuts and scene layouts.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    sceneNumber: int(),
-    layoutStage: str(),
-    cutCount: int(),
+    pipelineStage: str(),
     isApproved: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    lastModifiedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objAnimekaReview = defineObject({
-  apiName: "AnimekaReview",
-  displayName: "Animeka Review",
-  pluralDisplayName: "Animeka Reviews",
-  description: "A review session or review record for cuts, scripts, or storyboards within the ReviewRoom workflow.",
+export const objAnimekaActor = defineObject({
+  apiName: "AnimekaActor",
+  displayName: "Production Actor",
+  pluralDisplayName: "Production Actors",
+  description: "A LangGraph StateGraph node representing a production role in the anime pipeline.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    reviewerName: str(),
-    targetType: str(),
-    approvalLevel: str(),
-    reviewNotes: str(),
-    reviewedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objAnimekaPipelineStage = defineObject({
-  apiName: "AnimekaPipelineStage",
-  displayName: "Animeka Pipeline Stage",
-  pluralDisplayName: "Animeka Pipeline Stages",
-  description: "A stage in the 12-stage anime production pipeline (原作 → 脚本 → 絵コンテ → レイアウト → 原画 → 動画 → 色指定 → 仕上げ → 背景 → 撮影 → 編集 → 音響).",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    stageName: str(),
-    stageOrder: int(),
+    actorName: str(),
     graphId: str(),
     isActive: bool(),
-    completedCount: int(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    testCoverage: dbl(),
+    registeredAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkCutBelongsToStoryboard = defineLink({
-  apiName: "cutBelongsToStoryboard",
-  one: {
-    object: objAnimekaCut,
-    metadata: {
-      apiName: "storyboard",
-      displayName: "storyboard",
-      pluralDisplayName: "storyboard",
-      visibility: "NORMAL",
-    },
+export const objAnimekaScene = defineObject({
+  apiName: "AnimekaScene",
+  displayName: "Scene",
+  pluralDisplayName: "Scenes",
+  description: "A higher-level grouping of cuts, representing a narrative scene within an episode.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    sceneTitle: str(),
+    episodeNumber: int(),
+    totalDurationSeconds: dbl(),
+    isLocked: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
   },
-  toMany: {
-    object: objAnimekaStoryboard,
+});
+
+export const objKotobaPublication = defineObject({
+  apiName: "KotobaPublication",
+  displayName: "Kotoba Publication",
+  pluralDisplayName: "Kotoba Publications",
+  description: "A published work or episode entry in the Kotoba TypeScript publication catalog targeting AT PDS.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    publicationTitle: str(),
+    pdsDid: str(),
+    cid: str(),
+    isPublished: bool(),
+    publishedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objAnimekaPipelineBoard = defineObject({
+  apiName: "AnimekaPipelineBoard",
+  displayName: "Pipeline Board",
+  pluralDisplayName: "Pipeline Boards",
+  description: "A Kanban-style board tracking cut progression through the 12-stage pipeline.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    boardName: str(),
+    activeCuts: int(),
+    completedCuts: int(),
+    isArchived: bool(),
+    lastSyncedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objAnimekaReviewRoom = defineObject({
+  apiName: "AnimekaReviewRoom",
+  displayName: "Review Room",
+  pluralDisplayName: "Review Rooms",
+  description: "A review session where cuts are evaluated by production actors before approval.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    reviewSessionName: str(),
+    cutsUnderReview: int(),
+    approvalRate: dbl(),
+    isSessionOpen: bool(),
+    openedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const linkSceneContainsCuts = defineLink({
+  apiName: "sceneContainsCuts",
+  one: {
+    object: objAnimekaScene,
     metadata: {
       apiName: "cuts",
       displayName: "cuts",
@@ -242,106 +297,161 @@ export const linkCutBelongsToStoryboard = defineLink({
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkCutReviewedBy = defineLink({
-  apiName: "cutReviewedBy",
-  one: {
+  toMany: {
     object: objAnimekaCut,
     metadata: {
-      apiName: "review",
-      displayName: "review",
-      pluralDisplayName: "review",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objAnimekaReview,
-    metadata: {
-      apiName: "reviewedCuts",
-      displayName: "reviewedCuts",
-      pluralDisplayName: "reviewedCuts",
+      apiName: "parentScene",
+      displayName: "parentScene",
+      pluralDisplayName: "parentScene",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkActorAppearsInCut = defineLink({
-  apiName: "actorAppearsInCut",
+export const linkActorProcessesCuts = defineLink({
+  apiName: "actorProcessesCuts",
   one: {
     object: objAnimekaActor,
     metadata: {
-      apiName: "cut",
-      displayName: "cut",
-      pluralDisplayName: "cut",
+      apiName: "processedCuts",
+      displayName: "processedCuts",
+      pluralDisplayName: "processedCuts",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objAnimekaCut,
     metadata: {
-      apiName: "appearingCuts",
-      displayName: "appearingCuts",
-      pluralDisplayName: "appearingCuts",
+      apiName: "processingActor",
+      displayName: "processingActor",
+      pluralDisplayName: "processingActor",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkScriptDecomposedIntoStoryboard = defineLink({
-  apiName: "scriptDecomposedIntoStoryboard",
+export const linkBoardTracksCuts = defineLink({
+  apiName: "boardTracksCuts",
   one: {
-    object: objAnimekaScript,
+    object: objAnimekaPipelineBoard,
     metadata: {
-      apiName: "storyboard",
-      displayName: "storyboard",
-      pluralDisplayName: "storyboard",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objAnimekaStoryboard,
-    metadata: {
-      apiName: "sourceScripts",
-      displayName: "sourceScripts",
-      pluralDisplayName: "sourceScripts",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkPipelineStageGovernsCut = defineLink({
-  apiName: "pipelineStageGovernsCut",
-  one: {
-    object: objAnimekaPipelineStage,
-    metadata: {
-      apiName: "cut",
-      displayName: "cut",
-      pluralDisplayName: "cut",
+      apiName: "trackedCuts",
+      displayName: "trackedCuts",
+      pluralDisplayName: "trackedCuts",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objAnimekaCut,
     metadata: {
-      apiName: "governingStages",
-      displayName: "governingStages",
-      pluralDisplayName: "governingStages",
+      apiName: "trackingBoard",
+      displayName: "trackingBoard",
+      pluralDisplayName: "trackingBoard",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
+});
+
+export const linkPublicationIncludesScenes = defineLink({
+  apiName: "publicationIncludesScenes",
+  one: {
+    object: objKotobaPublication,
+    metadata: {
+      apiName: "includedScenes",
+      displayName: "includedScenes",
+      pluralDisplayName: "includedScenes",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objAnimekaScene,
+    metadata: {
+      apiName: "parentPublication",
+      displayName: "parentPublication",
+      pluralDisplayName: "parentPublication",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkReviewRoomEvaluatesCuts = defineLink({
+  apiName: "reviewRoomEvaluatesCuts",
+  one: {
+    object: objAnimekaReviewRoom,
+    metadata: {
+      apiName: "evaluatedCuts",
+      displayName: "evaluatedCuts",
+      pluralDisplayName: "evaluatedCuts",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objAnimekaCut,
+    metadata: {
+      apiName: "evaluatingRoom",
+      displayName: "evaluatingRoom",
+      pluralDisplayName: "evaluatingRoom",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "animekaProductionPipelineToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "animekaProductionPipelineGovernedRecords",
+      displayName: "animekaProductionPipelineGovernedRecords",
+      pluralDisplayName: "animekaProductionPipelineGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objAnimekaCut,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "animekaProductionPipelineToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "animekaProductionPipelineDomainItems",
+      displayName: "animekaProductionPipelineDomainItems",
+      pluralDisplayName: "animekaProductionPipelineDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objAnimekaCut,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
 });
 
 export const actionApproveCut = defineCreateObjectAction({
   objectType: objAnimekaCut,
   apiName: "approve-cut",
   displayName: "Approve Cut",
-  description: "Marks a cut as approved after review, advancing it to the next pipeline stage.",
+  description: "Marks a cut as approved after passing review, advancing it to the next pipeline stage.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
@@ -356,55 +466,17 @@ export const actionApproveCut = defineCreateObjectAction({
   },
 });
 
-export const actionAssignActorToCut = defineCreateObjectAction({
-  objectType: objAnimekaCut,
-  apiName: "assign-actor-to-cut",
-  displayName: "Assign Actor to Cut",
-  description: "Links a character actor to a specific cut for rendering and voice recording.",
+export const actionRegisterActor = defineCreateObjectAction({
+  objectType: objAnimekaActor,
+  apiName: "register-actor",
+  displayName: "Register Production Actor",
+  description: "Registers a new LangGraph StateGraph actor into the production roster.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    cutNumber: reqInt(),
-    frameCount: reqInt(),
-    durationSeconds: reqDbl(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionSubmitScriptRevision = defineCreateObjectAction({
-  objectType: objAnimekaScript,
-  apiName: "submit-script-revision",
-  displayName: "Submit Script Revision",
-  description: "Creates a new revision of a script and increments the revision count.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    scriptTitle: reqStr(),
-    sourceWork: reqStr(),
-    stage: reqStr(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionCompletePipelineStage = defineCreateObjectAction({
-  objectType: objAnimekaPipelineStage,
-  apiName: "complete-pipeline-stage",
-  displayName: "Complete Pipeline Stage",
-  description: "Marks all artifacts in a pipeline stage as completed and advances to the next stage.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    stageName: reqStr(),
-    stageOrder: reqInt(),
+    actorName: reqStr(),
     graphId: reqStr(),
+    isActive: reqBool(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -413,17 +485,55 @@ export const actionCompletePipelineStage = defineCreateObjectAction({
   },
 });
 
-export const actionFlagCutForReview = defineCreateObjectAction({
-  objectType: objAnimekaCut,
-  apiName: "flag-cut-for-review",
-  displayName: "Flag Cut for Review",
-  description: "Flags a cut for review in the ReviewRoom, setting its review status to pending.",
+export const actionPublishKotobaWork = defineCreateObjectAction({
+  objectType: objKotobaPublication,
+  apiName: "publish-kotoba-work",
+  displayName: "Publish Kotoba Work",
+  description: "Pushes a completed work or episode to the AT Protocol PDS via the Kotoba catalog.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    cutNumber: reqInt(),
-    frameCount: reqInt(),
-    durationSeconds: reqDbl(),
+    publicationTitle: reqStr(),
+    pdsDid: reqStr(),
+    cid: reqStr(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionOpenReviewSession = defineCreateObjectAction({
+  objectType: objAnimekaReviewRoom,
+  apiName: "open-review-session",
+  displayName: "Open Review Session",
+  description: "Opens a new review room session for evaluating pending cuts.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    reviewSessionName: reqStr(),
+    cutsUnderReview: reqInt(),
+    approvalRate: reqDbl(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionSyncPipelineBoard = defineCreateObjectAction({
+  objectType: objAnimekaPipelineBoard,
+  apiName: "sync-pipeline-board",
+  displayName: "Sync Pipeline Board",
+  description: "Synchronizes the pipeline board state with the current cut statuses across all stages.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    boardName: reqStr(),
+    activeCuts: reqInt(),
+    completedCuts: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

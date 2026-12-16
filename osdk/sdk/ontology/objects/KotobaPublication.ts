@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { AnimekaStoryboard } from './AnimekaStoryboard.js';
+import type { AnimekaScene } from './AnimekaScene.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -15,26 +15,41 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace AnimekaScript {
+export namespace KotobaPublication {
   export type PropertyKeys =
+    | 'canonicalTargetId'
+    | 'cid'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'lastModified'
-    | 'revisionCount'
-    | 'scriptTitle'
-    | 'sourceWork'
-    | 'stage'
+    | 'isPublished'
+    | 'ontologyVerificationState'
+    | 'pdsDid'
+    | 'publicationTitle'
+    | 'publishedAt'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly storyboard: AnimekaStoryboard.ObjectSet;
+    readonly includedScenes: AnimekaScene.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'Cid'
+     */
+    readonly cid: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -68,33 +83,39 @@ export namespace AnimekaScript {
     /**
      *   property status: active
      *
-     *   display name: 'LastModified'
+     *   display name: 'IsPublished'
      */
-    readonly lastModified: $PropType['timestamp'] | undefined;
+    readonly isPublished: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RevisionCount'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly revisionCount: $PropType['integer'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ScriptTitle'
+     *   display name: 'PdsDid'
      */
-    readonly scriptTitle: $PropType['string'] | undefined;
+    readonly pdsDid: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SourceWork'
+     *   display name: 'PublicationTitle'
      */
-    readonly sourceWork: $PropType['string'] | undefined;
+    readonly publicationTitle: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'Stage'
+     *   display name: 'PublishedAt'
      */
-    readonly stage: $PropType['string'] | undefined;
+    readonly publishedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -110,35 +131,35 @@ export namespace AnimekaScript {
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<AnimekaScript, AnimekaScript.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<KotobaPublication, KotobaPublication.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof AnimekaScript.Props = keyof AnimekaScript.Props,
-  > = $Osdk.Instance<AnimekaScript, OPTIONS, K>;
+    K extends keyof KotobaPublication.Props = keyof KotobaPublication.Props,
+  > = $Osdk.Instance<KotobaPublication, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof AnimekaScript.Props = keyof AnimekaScript.Props,
+    K extends keyof KotobaPublication.Props = keyof KotobaPublication.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface AnimekaScript extends $ObjectTypeDefinition {
+export interface KotobaPublication extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'AnimekaScript';
+  apiName: 'KotobaPublication';
   primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: AnimekaScript.ObjectSet;
-    props: AnimekaScript.Props;
-    linksType: AnimekaScript.Links;
-    strictProps: AnimekaScript.StrictProps;
+    objectSet: KotobaPublication.ObjectSet;
+    props: KotobaPublication.Props;
+    linksType: KotobaPublication.Links;
+    strictProps: KotobaPublication.StrictProps;
     requiredProps: 'entityId';
-    apiName: 'AnimekaScript';
-    description: 'A script document in the anime production pipeline, covering the original work through screenplay stages.';
-    displayName: 'Animeka Script';
+    apiName: 'KotobaPublication';
+    description: 'A published work or episode entry in the Kotoba TypeScript publication catalog targeting AT PDS.';
+    displayName: 'Kotoba Publication';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -146,18 +167,30 @@ export interface AnimekaScript extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      storyboard: $ObjectMetadata.Link<AnimekaStoryboard, true>;
+      includedScenes: $ObjectMetadata.Link<AnimekaScene, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'Cid'
+       */
+      cid: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -191,33 +224,39 @@ export interface AnimekaScript extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'LastModified'
+       *   display name: 'IsPublished'
        */
-      lastModified: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      isPublished: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RevisionCount'
+       *   display name: 'OntologyVerificationState'
        */
-      revisionCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ScriptTitle'
+       *   display name: 'PdsDid'
        */
-      scriptTitle: $PropertyDef<'string', 'nullable', 'single'>;
+      pdsDid: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SourceWork'
+       *   display name: 'PublicationTitle'
        */
-      sourceWork: $PropertyDef<'string', 'nullable', 'single'>;
+      publicationTitle: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'Stage'
+       *   display name: 'PublishedAt'
        */
-      stage: $PropertyDef<'string', 'nullable', 'single'>;
+      publishedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -231,7 +270,7 @@ export interface AnimekaScript extends $ObjectTypeDefinition {
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
     };
-    rid: 'ri.AnimekaScript';
+    rid: 'ri.KotobaPublication';
     status: 'ACTIVE';
     titleProperty: 'entityId';
     type: 'object';
@@ -239,13 +278,13 @@ export interface AnimekaScript extends $ObjectTypeDefinition {
   };
 }
 
-export const AnimekaScript = {
+export const KotobaPublication = {
   type: 'object',
-  apiName: 'AnimekaScript',
+  apiName: 'KotobaPublication',
   osdkMetadata: $osdkMetadata,
   primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.AnimekaScript',
+    rid: 'ri.KotobaPublication',
   },
-} satisfies AnimekaScript & { internalDoNotUseMetadata: { rid: string } } as AnimekaScript;
+} satisfies KotobaPublication & { internalDoNotUseMetadata: { rid: string } } as KotobaPublication;

@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace approveCut {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -59,14 +65,32 @@ export namespace approveCut {
       nullable: false;
       type: 'string';
     };
-    ipfsCid: {
-      displayName: 'IpfsCid';
+    isApproved: {
+      displayName: 'IsApproved';
+      multiplicity: false;
+      nullable: true;
+      type: 'boolean';
+    };
+    lastModifiedAt: {
+      displayName: 'LastModifiedAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
       type: 'string';
     };
-    reviewStatus: {
-      displayName: 'ReviewStatus';
+    pipelineStage: {
+      displayName: 'PipelineStage';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
       nullable: true;
       type: 'string';
@@ -86,9 +110,11 @@ export namespace approveCut {
   };
 
   /**
-   * Marks a cut as approved after review, advancing it to the next pipeline stage.
+   * Marks a cut as approved after passing review, advancing it to the next pipeline stage.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly cutNumber: ActionParam.PrimitiveType<'integer'>;
@@ -105,9 +131,15 @@ export namespace approveCut {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly ipfsCid?: ActionParam.PrimitiveType<'string'> | null;
+    readonly isApproved?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly reviewStatus?: ActionParam.PrimitiveType<'string'> | null;
+    readonly lastModifiedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly pipelineStage?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +149,7 @@ export namespace approveCut {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Marks a cut as approved after review, advancing it to the next pipeline stage.
+     * Marks a cut as approved after passing review, advancing it to the next pipeline stage.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: approveCut.Params,
@@ -132,12 +164,13 @@ export namespace approveCut {
 }
 
 /**
- * Marks a cut as approved after review, advancing it to the next pipeline stage.
+ * Marks a cut as approved after passing review, advancing it to the next pipeline stage.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"integer">} cutNumber
  * @param {ActionParam.PrimitiveType<"double">} durationSeconds
@@ -146,15 +179,18 @@ export namespace approveCut {
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"integer">} frameCount
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} [ipfsCid]
- * @param {ActionParam.PrimitiveType<"string">} [reviewStatus]
+ * @param {ActionParam.PrimitiveType<"boolean">} [isApproved]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [lastModifiedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [pipelineStage]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface approveCut extends ActionDefinition<approveCut.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'approveCut';
-    description: 'Marks a cut as approved after review, advancing it to the next pipeline stage.';
+    description: 'Marks a cut as approved after passing review, advancing it to the next pipeline stage.';
     displayName: 'Approve Cut';
     modifiedEntities: {
       AnimekaCut: {

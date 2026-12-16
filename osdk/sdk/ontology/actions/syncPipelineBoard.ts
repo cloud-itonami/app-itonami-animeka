@@ -8,26 +8,38 @@ import type {
 } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 
-export namespace assignActorToCut {
+export namespace syncPipelineBoard {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    activeCuts: {
+      displayName: 'ActiveCuts';
+      multiplicity: false;
+      nullable: false;
+      type: 'integer';
+    };
+    boardName: {
+      displayName: 'BoardName';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    completedCuts: {
+      displayName: 'CompletedCuts';
+      multiplicity: false;
+      nullable: false;
+      type: 'integer';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
-    };
-    cutNumber: {
-      displayName: 'CutNumber';
-      multiplicity: false;
-      nullable: false;
-      type: 'integer';
-    };
-    durationSeconds: {
-      displayName: 'DurationSeconds';
-      multiplicity: false;
-      nullable: false;
-      type: 'double';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -47,26 +59,32 @@ export namespace assignActorToCut {
       nullable: false;
       type: 'string';
     };
-    frameCount: {
-      displayName: 'FrameCount';
-      multiplicity: false;
-      nullable: false;
-      type: 'integer';
-    };
     governanceStatus: {
       displayName: 'GovernanceStatus';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    ipfsCid: {
-      displayName: 'IpfsCid';
+    isArchived: {
+      displayName: 'IsArchived';
+      multiplicity: false;
+      nullable: true;
+      type: 'boolean';
+    };
+    lastSyncedAt: {
+      displayName: 'LastSyncedAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
       type: 'string';
     };
-    reviewStatus: {
-      displayName: 'ReviewStatus';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
       nullable: true;
       type: 'string';
@@ -86,14 +104,18 @@ export namespace assignActorToCut {
   };
 
   /**
-   * Links a character actor to a specific cut for rendering and voice recording.
+   * Synchronizes the pipeline board state with the current cut statuses across all stages.
    */
   export interface Params {
+    readonly activeCuts: ActionParam.PrimitiveType<'integer'>;
+
+    readonly boardName: ActionParam.PrimitiveType<'string'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly completedCuts: ActionParam.PrimitiveType<'integer'>;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
-
-    readonly cutNumber: ActionParam.PrimitiveType<'integer'>;
-
-    readonly durationSeconds: ActionParam.PrimitiveType<'double'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -101,13 +123,15 @@ export namespace assignActorToCut {
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
-    readonly frameCount: ActionParam.PrimitiveType<'integer'>;
-
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly ipfsCid?: ActionParam.PrimitiveType<'string'> | null;
+    readonly isArchived?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly reviewStatus?: ActionParam.PrimitiveType<'string'> | null;
+    readonly lastSyncedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,68 +141,71 @@ export namespace assignActorToCut {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Links a character actor to a specific cut for rendering and voice recording.
+     * Synchronizes the pipeline board state with the current cut statuses across all stages.
      */
     applyAction<OP extends ApplyActionOptions>(
-      args: assignActorToCut.Params,
+      args: syncPipelineBoard.Params,
       options?: OP,
     ): Promise<ActionReturnTypeForOptions<OP>>;
 
     batchApplyAction<OP extends ApplyBatchActionOptions>(
-      args: ReadonlyArray<assignActorToCut.Params>,
+      args: ReadonlyArray<syncPipelineBoard.Params>,
       options?: OP,
     ): Promise<ActionReturnTypeForOptions<OP>>;
   }
 }
 
 /**
- * Links a character actor to a specific cut for rendering and voice recording.
+ * Synchronizes the pipeline board state with the current cut statuses across all stages.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"integer">} activeCuts
+ * @param {ActionParam.PrimitiveType<"string">} boardName
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"integer">} completedCuts
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"integer">} cutNumber
- * @param {ActionParam.PrimitiveType<"double">} durationSeconds
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
- * @param {ActionParam.PrimitiveType<"integer">} frameCount
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} [ipfsCid]
- * @param {ActionParam.PrimitiveType<"string">} [reviewStatus]
+ * @param {ActionParam.PrimitiveType<"boolean">} [isArchived]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [lastSyncedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
-export interface assignActorToCut extends ActionDefinition<assignActorToCut.Signatures> {
+export interface syncPipelineBoard extends ActionDefinition<syncPipelineBoard.Signatures> {
   __DefinitionMetadata?: {
-    apiName: 'assignActorToCut';
-    description: 'Links a character actor to a specific cut for rendering and voice recording.';
-    displayName: 'Assign Actor to Cut';
+    apiName: 'syncPipelineBoard';
+    description: 'Synchronizes the pipeline board state with the current cut statuses across all stages.';
+    displayName: 'Sync Pipeline Board';
     modifiedEntities: {
-      AnimekaCut: {
+      AnimekaPipelineBoard: {
         created: true;
         modified: false;
       };
     };
-    parameters: assignActorToCut.ParamsDefinition;
-    rid: 'ri.action.assign-actor-to-cut';
+    parameters: syncPipelineBoard.ParamsDefinition;
+    rid: 'ri.action.sync-pipeline-board';
     status: 'ACTIVE';
     type: 'action';
-    unsanitizedApiName: 'assign-actor-to-cut';
+    unsanitizedApiName: 'sync-pipeline-board';
 
-    signatures: assignActorToCut.Signatures;
+    signatures: syncPipelineBoard.Signatures;
   };
-  apiName: 'assignActorToCut';
+  apiName: 'syncPipelineBoard';
   type: 'action';
-  unsanitizedApiName: 'assign-actor-to-cut';
+  unsanitizedApiName: 'sync-pipeline-board';
   osdkMetadata: typeof $osdkMetadata;
 }
 
-export const assignActorToCut: assignActorToCut = {
-  apiName: 'assignActorToCut',
+export const syncPipelineBoard: syncPipelineBoard = {
+  apiName: 'syncPipelineBoard',
   type: 'action',
-  unsanitizedApiName: 'assign-actor-to-cut',
+  unsanitizedApiName: 'sync-pipeline-board',
   osdkMetadata: $osdkMetadata,
 };
