@@ -2,7 +2,7 @@
   "actionTypes": {
     "approve-cut": {
       "apiName": "approve-cut",
-      "description": "Marks a cut as approved after review, advancing it to the next pipeline stage.",
+      "description": "Marks a cut as approved after passing review, advancing it to the next pipeline stage.",
       "displayName": "Approve Cut",
       "operations": [
         {
@@ -11,6 +11,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -127,21 +136,48 @@
             }
           }
         },
-        "ipfsCid": {
+        "isApproved": {
           "dataType": {
-            "type": "string"
+            "type": "boolean"
           },
           "description": "",
-          "displayName": "IpfsCid",
+          "displayName": "IsApproved",
           "required": false,
           "typeClasses": []
         },
-        "reviewStatus": {
+        "lastModifiedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "LastModifiedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ReviewStatus",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "pipelineStage": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "PipelineStage",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
@@ -167,17 +203,35 @@
       "rid": "ri.action.approve-cut",
       "status": "ACTIVE"
     },
-    "assign-actor-to-cut": {
-      "apiName": "assign-actor-to-cut",
-      "description": "Links a character actor to a specific cut for rendering and voice recording.",
-      "displayName": "Assign Actor to Cut",
+    "open-review-session": {
+      "apiName": "open-review-session",
+      "description": "Opens a new review room session for evaluating pending cuts.",
+      "displayName": "Open Review Session",
       "operations": [
         {
-          "objectTypeApiName": "AnimekaCut",
+          "objectTypeApiName": "AnimekaReviewRoom",
           "type": "createObject"
         }
       ],
       "parameters": {
+        "approvalRate": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "ApprovalRate",
+          "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -187,21 +241,12 @@
           "required": true,
           "typeClasses": []
         },
-        "cutNumber": {
+        "cutsUnderReview": {
           "dataType": {
             "type": "integer"
           },
           "description": "",
-          "displayName": "CutNumber",
-          "required": true,
-          "typeClasses": []
-        },
-        "durationSeconds": {
-          "dataType": {
-            "type": "double"
-          },
-          "description": "",
-          "displayName": "DurationSeconds",
+          "displayName": "CutsUnderReview",
           "required": true,
           "typeClasses": []
         },
@@ -250,14 +295,190 @@
             }
           }
         },
-        "frameCount": {
+        "governanceStatus": {
           "dataType": {
-            "type": "integer"
+            "type": "string"
           },
           "description": "",
-          "displayName": "FrameCount",
+          "displayName": "GovernanceStatus",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "admitted",
+                    "value": "admitted"
+                  },
+                  {
+                    "displayName": "passed",
+                    "value": "passed"
+                  },
+                  {
+                    "displayName": "recorded",
+                    "value": "recorded"
+                  },
+                  {
+                    "displayName": "blocked",
+                    "value": "blocked"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "isSessionOpen": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "IsSessionOpen",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "openedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "OpenedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "reviewSessionName": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ReviewSessionName",
           "required": true,
           "typeClasses": []
+        },
+        "updatedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "UpdatedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "validationDigest": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ValidationDigest",
+          "required": true,
+          "typeClasses": []
+        }
+      },
+      "rid": "ri.action.open-review-session",
+      "status": "ACTIVE"
+    },
+    "publish-kotoba-work": {
+      "apiName": "publish-kotoba-work",
+      "description": "Pushes a completed work or episode to the AT Protocol PDS via the Kotoba catalog.",
+      "displayName": "Publish Kotoba Work",
+      "operations": [
+        {
+          "objectTypeApiName": "KotobaPublication",
+          "type": "createObject"
+        }
+      ],
+      "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "cid": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "Cid",
+          "required": true,
+          "typeClasses": []
+        },
+        "createdAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "CreatedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "egressPermitted": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "entityId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EntityId",
+          "required": true,
+          "typeClasses": []
+        },
+        "executionMode": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ExecutionMode",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "VALIDATE_ONLY",
+                    "value": "VALIDATE_ONLY"
+                  },
+                  {
+                    "displayName": "VALIDATE_AND_EXECUTE",
+                    "value": "VALIDATE_AND_EXECUTE"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
         },
         "governanceStatus": {
           "dataType": {
@@ -294,21 +515,57 @@
             }
           }
         },
-        "ipfsCid": {
+        "isPublished": {
           "dataType": {
-            "type": "string"
+            "type": "boolean"
           },
           "description": "",
-          "displayName": "IpfsCid",
+          "displayName": "IsPublished",
           "required": false,
           "typeClasses": []
         },
-        "reviewStatus": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ReviewStatus",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "pdsDid": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "PdsDid",
+          "required": true,
+          "typeClasses": []
+        },
+        "publicationTitle": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "PublicationTitle",
+          "required": true,
+          "typeClasses": []
+        },
+        "publishedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "PublishedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
@@ -331,26 +588,35 @@
           "typeClasses": []
         }
       },
-      "rid": "ri.action.assign-actor-to-cut",
+      "rid": "ri.action.publish-kotoba-work",
       "status": "ACTIVE"
     },
-    "complete-pipeline-stage": {
-      "apiName": "complete-pipeline-stage",
-      "description": "Marks all artifacts in a pipeline stage as completed and advances to the next stage.",
-      "displayName": "Complete Pipeline Stage",
+    "register-actor": {
+      "apiName": "register-actor",
+      "description": "Registers a new LangGraph StateGraph actor into the production roster.",
+      "displayName": "Register Production Actor",
       "operations": [
         {
-          "objectTypeApiName": "AnimekaPipelineStage",
+          "objectTypeApiName": "AnimekaActor",
           "type": "createObject"
         }
       ],
       "parameters": {
-        "completedCount": {
+        "actorName": {
           "dataType": {
-            "type": "integer"
+            "type": "string"
           },
           "description": "",
-          "displayName": "CompletedCount",
+          "displayName": "ActorName",
+          "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
           "required": false,
           "typeClasses": []
         },
@@ -458,191 +724,42 @@
           },
           "description": "",
           "displayName": "IsActive",
-          "required": false,
+          "required": true,
           "typeClasses": []
         },
-        "stageName": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "StageName",
-          "required": true,
+          "displayName": "OntologyVerificationState",
+          "required": false,
           "typeClasses": []
         },
-        "stageOrder": {
-          "dataType": {
-            "type": "integer"
-          },
-          "description": "",
-          "displayName": "StageOrder",
-          "required": true,
-          "typeClasses": []
-        },
-        "updatedAt": {
+        "registeredAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "UpdatedAt",
+          "displayName": "RegisteredAt",
           "required": false,
           "typeClasses": []
         },
-        "validationDigest": {
+        "repositoryAnchorId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ValidationDigest",
-          "required": true,
-          "typeClasses": []
-        }
-      },
-      "rid": "ri.action.complete-pipeline-stage",
-      "status": "ACTIVE"
-    },
-    "flag-cut-for-review": {
-      "apiName": "flag-cut-for-review",
-      "description": "Flags a cut for review in the ReviewRoom, setting its review status to pending.",
-      "displayName": "Flag Cut for Review",
-      "operations": [
-        {
-          "objectTypeApiName": "AnimekaCut",
-          "type": "createObject"
-        }
-      ],
-      "parameters": {
-        "createdAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "CreatedAt",
-          "required": true,
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
-        "cutNumber": {
-          "dataType": {
-            "type": "integer"
-          },
-          "description": "",
-          "displayName": "CutNumber",
-          "required": true,
-          "typeClasses": []
-        },
-        "durationSeconds": {
+        "testCoverage": {
           "dataType": {
             "type": "double"
           },
           "description": "",
-          "displayName": "DurationSeconds",
-          "required": true,
-          "typeClasses": []
-        },
-        "egressPermitted": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "EgressPermitted",
-          "required": true,
-          "typeClasses": []
-        },
-        "entityId": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "EntityId",
-          "required": true,
-          "typeClasses": []
-        },
-        "executionMode": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "ExecutionMode",
-          "required": true,
-          "typeClasses": [],
-          "validation": {
-            "defaultValidation": {
-              "allowedValues": {
-                "options": [
-                  {
-                    "displayName": "VALIDATE_ONLY",
-                    "value": "VALIDATE_ONLY"
-                  },
-                  {
-                    "displayName": "VALIDATE_AND_EXECUTE",
-                    "value": "VALIDATE_AND_EXECUTE"
-                  }
-                ],
-                "otherValuesAllowed": false,
-                "type": "oneOf"
-              }
-            }
-          }
-        },
-        "frameCount": {
-          "dataType": {
-            "type": "integer"
-          },
-          "description": "",
-          "displayName": "FrameCount",
-          "required": true,
-          "typeClasses": []
-        },
-        "governanceStatus": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "GovernanceStatus",
-          "required": true,
-          "typeClasses": [],
-          "validation": {
-            "defaultValidation": {
-              "allowedValues": {
-                "options": [
-                  {
-                    "displayName": "admitted",
-                    "value": "admitted"
-                  },
-                  {
-                    "displayName": "passed",
-                    "value": "passed"
-                  },
-                  {
-                    "displayName": "recorded",
-                    "value": "recorded"
-                  },
-                  {
-                    "displayName": "blocked",
-                    "value": "blocked"
-                  }
-                ],
-                "otherValuesAllowed": false,
-                "type": "oneOf"
-              }
-            }
-          }
-        },
-        "ipfsCid": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "IpfsCid",
-          "required": false,
-          "typeClasses": []
-        },
-        "reviewStatus": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "ReviewStatus",
+          "displayName": "TestCoverage",
           "required": false,
           "typeClasses": []
         },
@@ -665,20 +782,56 @@
           "typeClasses": []
         }
       },
-      "rid": "ri.action.flag-cut-for-review",
+      "rid": "ri.action.register-actor",
       "status": "ACTIVE"
     },
-    "submit-script-revision": {
-      "apiName": "submit-script-revision",
-      "description": "Creates a new revision of a script and increments the revision count.",
-      "displayName": "Submit Script Revision",
+    "sync-pipeline-board": {
+      "apiName": "sync-pipeline-board",
+      "description": "Synchronizes the pipeline board state with the current cut statuses across all stages.",
+      "displayName": "Sync Pipeline Board",
       "operations": [
         {
-          "objectTypeApiName": "AnimekaScript",
+          "objectTypeApiName": "AnimekaPipelineBoard",
           "type": "createObject"
         }
       ],
       "parameters": {
+        "activeCuts": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "ActiveCuts",
+          "required": true,
+          "typeClasses": []
+        },
+        "boardName": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "BoardName",
+          "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "completedCuts": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "CompletedCuts",
+          "required": true,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -768,49 +921,40 @@
             }
           }
         },
-        "lastModified": {
+        "isArchived": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "IsArchived",
+          "required": false,
+          "typeClasses": []
+        },
+        "lastSyncedAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "LastModified",
+          "displayName": "LastSyncedAt",
           "required": false,
           "typeClasses": []
         },
-        "revisionCount": {
+        "ontologyVerificationState": {
           "dataType": {
-            "type": "integer"
+            "type": "string"
           },
           "description": "",
-          "displayName": "RevisionCount",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
-        "scriptTitle": {
+        "repositoryAnchorId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ScriptTitle",
-          "required": true,
-          "typeClasses": []
-        },
-        "sourceWork": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "SourceWork",
-          "required": true,
-          "typeClasses": []
-        },
-        "stage": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "Stage",
-          "required": true,
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -832,123 +976,115 @@
           "typeClasses": []
         }
       },
-      "rid": "ri.action.submit-script-revision",
+      "rid": "ri.action.sync-pipeline-board",
       "status": "ACTIVE"
     }
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for cloud-itonami/app-itonami-animeka under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
     "AnimekaActor": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -957,10 +1093,10 @@
       },
       "linkTypes": [
         {
-          "apiName": "cut",
+          "apiName": "processedCuts",
           "cardinality": "MANY",
-          "displayName": "cut",
-          "linkTypeRid": "ri.AnimekaActor.actor-appears-in-cut.AnimekaCut",
+          "displayName": "processedCuts",
+          "linkTypeRid": "ri.AnimekaActor.actor-processes-cuts.AnimekaCut",
           "objectTypeApiName": "AnimekaCut",
           "status": "ACTIVE"
         }
@@ -969,8 +1105,8 @@
         "aliases": [],
         "apiName": "AnimekaActor",
         "datasources": [],
-        "description": "A character actor managed in the animeka production system, represented by ProCart data and XRPC actor records.",
-        "displayName": "Animeka Actor",
+        "description": "A LangGraph StateGraph node representing a production role in the anime pipeline.",
+        "displayName": "Production Actor",
         "icon": {
           "color": "#2D72D2",
           "name": "cube",
@@ -985,6 +1121,18 @@
             },
             "displayName": "ActorName",
             "rid": "ri.AnimekaActor.actorName",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.AnimekaActor.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1051,6 +1199,18 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "graphId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "GraphId",
+            "rid": "ri.AnimekaActor.graphId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "isActive": {
             "dataType": {
               "type": "boolean"
@@ -1063,12 +1223,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "procartId": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ProcartId",
-            "rid": "ri.AnimekaActor.procartId",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.AnimekaActor.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "registeredAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "RegisteredAt",
+            "rid": "ri.AnimekaActor.registeredAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.AnimekaActor.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "testCoverage": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "TestCoverage",
+            "rid": "ri.AnimekaActor.testCoverage",
             "status": {
               "type": "active"
             },
@@ -1098,18 +1294,6 @@
             },
             "typeClasses": [],
             "visibility": "NORMAL"
-          },
-          "voiceActor": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "VoiceActor",
-            "rid": "ri.AnimekaActor.voiceActor",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
           }
         },
         "rid": "ri.AnimekaActor",
@@ -1121,7 +1305,7 @@
     "AnimekaCut": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1130,37 +1314,57 @@
       },
       "linkTypes": [
         {
-          "apiName": "storyboard",
-          "cardinality": "MANY",
-          "displayName": "storyboard",
-          "linkTypeRid": "ri.AnimekaCut.cut-belongs-to-storyboard.AnimekaStoryboard",
-          "objectTypeApiName": "AnimekaStoryboard",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "review",
-          "cardinality": "MANY",
-          "displayName": "review",
-          "linkTypeRid": "ri.AnimekaCut.cut-reviewed-by.AnimekaReview",
-          "objectTypeApiName": "AnimekaReview",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "appearingCuts",
+          "apiName": "parentScene",
           "cardinality": "ONE",
-          "displayName": "appearingCuts",
+          "displayName": "parentScene",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.AnimekaActor.actor-appears-in-cut.AnimekaCut",
+          "linkTypeRid": "ri.AnimekaScene.scene-contains-cuts.AnimekaCut",
+          "objectTypeApiName": "AnimekaScene",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "processingActor",
+          "cardinality": "ONE",
+          "displayName": "processingActor",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.AnimekaActor.actor-processes-cuts.AnimekaCut",
           "objectTypeApiName": "AnimekaActor",
           "status": "ACTIVE"
         },
         {
-          "apiName": "governingStages",
+          "apiName": "trackingBoard",
           "cardinality": "ONE",
-          "displayName": "governingStages",
+          "displayName": "trackingBoard",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.AnimekaPipelineStage.pipeline-stage-governs-cut.AnimekaCut",
-          "objectTypeApiName": "AnimekaPipelineStage",
+          "linkTypeRid": "ri.AnimekaPipelineBoard.board-tracks-cuts.AnimekaCut",
+          "objectTypeApiName": "AnimekaPipelineBoard",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "evaluatingRoom",
+          "cardinality": "ONE",
+          "displayName": "evaluatingRoom",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.AnimekaReviewRoom.review-room-evaluates-cuts.AnimekaCut",
+          "objectTypeApiName": "AnimekaReviewRoom",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "repositoryAnchor",
+          "cardinality": "ONE",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.animeka-production-pipeline-to-repository-anchor.AnimekaCut",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.animeka-production-pipeline-to-canonical-parent.AnimekaCut",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
           "status": "ACTIVE"
         }
       ],
@@ -1168,8 +1372,8 @@
         "aliases": [],
         "apiName": "AnimekaCut",
         "datasources": [],
-        "description": "The atomic production unit — a single shot or cut — containing frames, video, and metadata within the pipeline.",
-        "displayName": "Animeka Cut",
+        "description": "The atomic unit of anime production — a single shot or frame sequence, not a manga page/panel.",
+        "displayName": "Cut (Shot)",
         "icon": {
           "color": "#2D72D2",
           "name": "cube",
@@ -1178,6 +1382,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.AnimekaCut.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1274,24 +1490,60 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "ipfsCid": {
+          "isApproved": {
             "dataType": {
-              "type": "string"
+              "type": "boolean"
             },
-            "displayName": "IpfsCid",
-            "rid": "ri.AnimekaCut.ipfsCid",
+            "displayName": "IsApproved",
+            "rid": "ri.AnimekaCut.isApproved",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "reviewStatus": {
+          "lastModifiedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "LastModifiedAt",
+            "rid": "ri.AnimekaCut.lastModifiedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ReviewStatus",
-            "rid": "ri.AnimekaCut.reviewStatus",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.AnimekaCut.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "pipelineStage": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "PipelineStage",
+            "rid": "ri.AnimekaCut.pipelineStage",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.AnimekaCut.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1329,10 +1581,10 @@
       },
       "sharedPropertyTypeMapping": {}
     },
-    "AnimekaPipelineStage": {
+    "AnimekaPipelineBoard": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1341,20 +1593,20 @@
       },
       "linkTypes": [
         {
-          "apiName": "cut",
+          "apiName": "trackedCuts",
           "cardinality": "MANY",
-          "displayName": "cut",
-          "linkTypeRid": "ri.AnimekaPipelineStage.pipeline-stage-governs-cut.AnimekaCut",
+          "displayName": "trackedCuts",
+          "linkTypeRid": "ri.AnimekaPipelineBoard.board-tracks-cuts.AnimekaCut",
           "objectTypeApiName": "AnimekaCut",
           "status": "ACTIVE"
         }
       ],
       "objectType": {
         "aliases": [],
-        "apiName": "AnimekaPipelineStage",
+        "apiName": "AnimekaPipelineBoard",
         "datasources": [],
-        "description": "A stage in the 12-stage anime production pipeline (原作 → 脚本 → 絵コンテ → レイアウト → 原画 → 動画 → 色指定 → 仕上げ → 背景 → 撮影 → 編集 → 音響).",
-        "displayName": "Animeka Pipeline Stage",
+        "description": "A Kanban-style board tracking cut progression through the 12-stage pipeline.",
+        "displayName": "Pipeline Board",
         "icon": {
           "color": "#2D72D2",
           "name": "cube",
@@ -1363,12 +1615,48 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "completedCount": {
+          "activeCuts": {
             "dataType": {
               "type": "integer"
             },
-            "displayName": "CompletedCount",
-            "rid": "ri.AnimekaPipelineStage.completedCount",
+            "displayName": "ActiveCuts",
+            "rid": "ri.AnimekaPipelineBoard.activeCuts",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "boardName": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "BoardName",
+            "rid": "ri.AnimekaPipelineBoard.boardName",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.AnimekaPipelineBoard.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "completedCuts": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "CompletedCuts",
+            "rid": "ri.AnimekaPipelineBoard.completedCuts",
             "status": {
               "type": "active"
             },
@@ -1380,7 +1668,7 @@
               "type": "timestamp"
             },
             "displayName": "CreatedAt",
-            "rid": "ri.AnimekaPipelineStage.createdAt",
+            "rid": "ri.AnimekaPipelineBoard.createdAt",
             "status": {
               "type": "active"
             },
@@ -1392,7 +1680,7 @@
               "type": "boolean"
             },
             "displayName": "EgressPermitted",
-            "rid": "ri.AnimekaPipelineStage.egressPermitted",
+            "rid": "ri.AnimekaPipelineBoard.egressPermitted",
             "status": {
               "type": "active"
             },
@@ -1404,7 +1692,7 @@
               "type": "string"
             },
             "displayName": "EntityId",
-            "rid": "ri.AnimekaPipelineStage.entityId",
+            "rid": "ri.AnimekaPipelineBoard.entityId",
             "status": {
               "type": "active"
             },
@@ -1416,7 +1704,7 @@
               "type": "string"
             },
             "displayName": "ExecutionMode",
-            "rid": "ri.AnimekaPipelineStage.executionMode",
+            "rid": "ri.AnimekaPipelineBoard.executionMode",
             "status": {
               "type": "active"
             },
@@ -1428,55 +1716,55 @@
               "type": "string"
             },
             "displayName": "GovernanceStatus",
-            "rid": "ri.AnimekaPipelineStage.governanceStatus",
+            "rid": "ri.AnimekaPipelineBoard.governanceStatus",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "graphId": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "GraphId",
-            "rid": "ri.AnimekaPipelineStage.graphId",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "isActive": {
+          "isArchived": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsActive",
-            "rid": "ri.AnimekaPipelineStage.isActive",
+            "displayName": "IsArchived",
+            "rid": "ri.AnimekaPipelineBoard.isArchived",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "stageName": {
+          "lastSyncedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "LastSyncedAt",
+            "rid": "ri.AnimekaPipelineBoard.lastSyncedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "StageName",
-            "rid": "ri.AnimekaPipelineStage.stageName",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.AnimekaPipelineBoard.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "stageOrder": {
+          "repositoryAnchorId": {
             "dataType": {
-              "type": "integer"
+              "type": "string"
             },
-            "displayName": "StageOrder",
-            "rid": "ri.AnimekaPipelineStage.stageOrder",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.AnimekaPipelineBoard.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1488,7 +1776,7 @@
               "type": "timestamp"
             },
             "displayName": "UpdatedAt",
-            "rid": "ri.AnimekaPipelineStage.updatedAt",
+            "rid": "ri.AnimekaPipelineBoard.updatedAt",
             "status": {
               "type": "active"
             },
@@ -1500,7 +1788,7 @@
               "type": "string"
             },
             "displayName": "ValidationDigest",
-            "rid": "ri.AnimekaPipelineStage.validationDigest",
+            "rid": "ri.AnimekaPipelineBoard.validationDigest",
             "status": {
               "type": "active"
             },
@@ -1508,16 +1796,16 @@
             "visibility": "NORMAL"
           }
         },
-        "rid": "ri.AnimekaPipelineStage",
+        "rid": "ri.AnimekaPipelineBoard",
         "status": "ACTIVE",
         "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
     },
-    "AnimekaReview": {
+    "AnimekaReviewRoom": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1526,21 +1814,20 @@
       },
       "linkTypes": [
         {
-          "apiName": "reviewedCuts",
-          "cardinality": "ONE",
-          "displayName": "reviewedCuts",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.AnimekaCut.cut-reviewed-by.AnimekaReview",
+          "apiName": "evaluatedCuts",
+          "cardinality": "MANY",
+          "displayName": "evaluatedCuts",
+          "linkTypeRid": "ri.AnimekaReviewRoom.review-room-evaluates-cuts.AnimekaCut",
           "objectTypeApiName": "AnimekaCut",
           "status": "ACTIVE"
         }
       ],
       "objectType": {
         "aliases": [],
-        "apiName": "AnimekaReview",
+        "apiName": "AnimekaReviewRoom",
         "datasources": [],
-        "description": "A review session or review record for cuts, scripts, or storyboards within the ReviewRoom workflow.",
-        "displayName": "Animeka Review",
+        "description": "A review session where cuts are evaluated by production actors before approval.",
+        "displayName": "Review Room",
         "icon": {
           "color": "#2D72D2",
           "name": "cube",
@@ -1549,12 +1836,24 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "approvalLevel": {
+          "approvalRate": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "ApprovalRate",
+            "rid": "ri.AnimekaReviewRoom.approvalRate",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ApprovalLevel",
-            "rid": "ri.AnimekaReview.approvalLevel",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.AnimekaReviewRoom.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1566,288 +1865,127 @@
               "type": "timestamp"
             },
             "displayName": "CreatedAt",
-            "rid": "ri.AnimekaReview.createdAt",
+            "rid": "ri.AnimekaReviewRoom.createdAt",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "egressPermitted": {
-            "dataType": {
-              "type": "boolean"
-            },
-            "displayName": "EgressPermitted",
-            "rid": "ri.AnimekaReview.egressPermitted",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "entityId": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "EntityId",
-            "rid": "ri.AnimekaReview.entityId",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "executionMode": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "ExecutionMode",
-            "rid": "ri.AnimekaReview.executionMode",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "governanceStatus": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "GovernanceStatus",
-            "rid": "ri.AnimekaReview.governanceStatus",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "reviewNotes": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "ReviewNotes",
-            "rid": "ri.AnimekaReview.reviewNotes",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "reviewedAt": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "ReviewedAt",
-            "rid": "ri.AnimekaReview.reviewedAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "reviewerName": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "ReviewerName",
-            "rid": "ri.AnimekaReview.reviewerName",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "targetType": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "TargetType",
-            "rid": "ri.AnimekaReview.targetType",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "updatedAt": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "UpdatedAt",
-            "rid": "ri.AnimekaReview.updatedAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "validationDigest": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "ValidationDigest",
-            "rid": "ri.AnimekaReview.validationDigest",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          }
-        },
-        "rid": "ri.AnimekaReview",
-        "status": "ACTIVE",
-        "titleProperty": "entityId"
-      },
-      "sharedPropertyTypeMapping": {}
-    },
-    "AnimekaScript": {
-      "implementsInterfaces": [],
-      "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
-          "actionTypes": {},
-          "links": {},
-          "properties": {},
-          "propertiesV2": {}
-        }
-      },
-      "linkTypes": [
-        {
-          "apiName": "storyboard",
-          "cardinality": "MANY",
-          "displayName": "storyboard",
-          "linkTypeRid": "ri.AnimekaScript.script-decomposed-into-storyboard.AnimekaStoryboard",
-          "objectTypeApiName": "AnimekaStoryboard",
-          "status": "ACTIVE"
-        }
-      ],
-      "objectType": {
-        "aliases": [],
-        "apiName": "AnimekaScript",
-        "datasources": [],
-        "description": "A script document in the anime production pipeline, covering the original work through screenplay stages.",
-        "displayName": "Animeka Script",
-        "icon": {
-          "color": "#2D72D2",
-          "name": "cube",
-          "type": "blueprint"
-        },
-        "pluralDisplayName": "",
-        "primaryKey": "entityId",
-        "properties": {
-          "createdAt": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "CreatedAt",
-            "rid": "ri.AnimekaScript.createdAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "egressPermitted": {
-            "dataType": {
-              "type": "boolean"
-            },
-            "displayName": "EgressPermitted",
-            "rid": "ri.AnimekaScript.egressPermitted",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "entityId": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "EntityId",
-            "rid": "ri.AnimekaScript.entityId",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "executionMode": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "ExecutionMode",
-            "rid": "ri.AnimekaScript.executionMode",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "governanceStatus": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "GovernanceStatus",
-            "rid": "ri.AnimekaScript.governanceStatus",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "lastModified": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "LastModified",
-            "rid": "ri.AnimekaScript.lastModified",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "revisionCount": {
+          "cutsUnderReview": {
             "dataType": {
               "type": "integer"
             },
-            "displayName": "RevisionCount",
-            "rid": "ri.AnimekaScript.revisionCount",
+            "displayName": "CutsUnderReview",
+            "rid": "ri.AnimekaReviewRoom.cutsUnderReview",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "scriptTitle": {
+          "egressPermitted": {
             "dataType": {
-              "type": "string"
+              "type": "boolean"
             },
-            "displayName": "ScriptTitle",
-            "rid": "ri.AnimekaScript.scriptTitle",
+            "displayName": "EgressPermitted",
+            "rid": "ri.AnimekaReviewRoom.egressPermitted",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "sourceWork": {
+          "entityId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "SourceWork",
-            "rid": "ri.AnimekaScript.sourceWork",
+            "displayName": "EntityId",
+            "rid": "ri.AnimekaReviewRoom.entityId",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "stage": {
+          "executionMode": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "Stage",
-            "rid": "ri.AnimekaScript.stage",
+            "displayName": "ExecutionMode",
+            "rid": "ri.AnimekaReviewRoom.executionMode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "governanceStatus": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "GovernanceStatus",
+            "rid": "ri.AnimekaReviewRoom.governanceStatus",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "isSessionOpen": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "IsSessionOpen",
+            "rid": "ri.AnimekaReviewRoom.isSessionOpen",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.AnimekaReviewRoom.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "openedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "OpenedAt",
+            "rid": "ri.AnimekaReviewRoom.openedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.AnimekaReviewRoom.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "reviewSessionName": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ReviewSessionName",
+            "rid": "ri.AnimekaReviewRoom.reviewSessionName",
             "status": {
               "type": "active"
             },
@@ -1859,7 +1997,7 @@
               "type": "timestamp"
             },
             "displayName": "UpdatedAt",
-            "rid": "ri.AnimekaScript.updatedAt",
+            "rid": "ri.AnimekaReviewRoom.updatedAt",
             "status": {
               "type": "active"
             },
@@ -1871,7 +2009,7 @@
               "type": "string"
             },
             "displayName": "ValidationDigest",
-            "rid": "ri.AnimekaScript.validationDigest",
+            "rid": "ri.AnimekaReviewRoom.validationDigest",
             "status": {
               "type": "active"
             },
@@ -1879,16 +2017,16 @@
             "visibility": "NORMAL"
           }
         },
-        "rid": "ri.AnimekaScript",
+        "rid": "ri.AnimekaReviewRoom",
         "status": "ACTIVE",
         "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
     },
-    "AnimekaStoryboard": {
+    "AnimekaScene": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1898,29 +2036,28 @@
       "linkTypes": [
         {
           "apiName": "cuts",
-          "cardinality": "ONE",
+          "cardinality": "MANY",
           "displayName": "cuts",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.AnimekaCut.cut-belongs-to-storyboard.AnimekaStoryboard",
+          "linkTypeRid": "ri.AnimekaScene.scene-contains-cuts.AnimekaCut",
           "objectTypeApiName": "AnimekaCut",
           "status": "ACTIVE"
         },
         {
-          "apiName": "sourceScripts",
+          "apiName": "parentPublication",
           "cardinality": "ONE",
-          "displayName": "sourceScripts",
+          "displayName": "parentPublication",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.AnimekaScript.script-decomposed-into-storyboard.AnimekaStoryboard",
-          "objectTypeApiName": "AnimekaScript",
+          "linkTypeRid": "ri.KotobaPublication.publication-includes-scenes.AnimekaScene",
+          "objectTypeApiName": "KotobaPublication",
           "status": "ACTIVE"
         }
       ],
       "objectType": {
         "aliases": [],
-        "apiName": "AnimekaStoryboard",
+        "apiName": "AnimekaScene",
         "datasources": [],
-        "description": "A storyboard (絵コンテ) document that decomposes a script into sequential cuts and scene layouts.",
-        "displayName": "Animeka Storyboard",
+        "description": "A higher-level grouping of cuts, representing a narrative scene within an episode.",
+        "displayName": "Scene",
         "icon": {
           "color": "#2D72D2",
           "name": "cube",
@@ -1929,24 +2066,24 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "createdAt": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "CreatedAt",
-            "rid": "ri.AnimekaStoryboard.createdAt",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.AnimekaScene.canonicalTargetId",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "cutCount": {
+          "createdAt": {
             "dataType": {
-              "type": "integer"
+              "type": "timestamp"
             },
-            "displayName": "CutCount",
-            "rid": "ri.AnimekaStoryboard.cutCount",
+            "displayName": "CreatedAt",
+            "rid": "ri.AnimekaScene.createdAt",
             "status": {
               "type": "active"
             },
@@ -1958,7 +2095,7 @@
               "type": "boolean"
             },
             "displayName": "EgressPermitted",
-            "rid": "ri.AnimekaStoryboard.egressPermitted",
+            "rid": "ri.AnimekaScene.egressPermitted",
             "status": {
               "type": "active"
             },
@@ -1970,7 +2107,19 @@
               "type": "string"
             },
             "displayName": "EntityId",
-            "rid": "ri.AnimekaStoryboard.entityId",
+            "rid": "ri.AnimekaScene.entityId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "episodeNumber": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "EpisodeNumber",
+            "rid": "ri.AnimekaScene.episodeNumber",
             "status": {
               "type": "active"
             },
@@ -1982,7 +2131,7 @@
               "type": "string"
             },
             "displayName": "ExecutionMode",
-            "rid": "ri.AnimekaStoryboard.executionMode",
+            "rid": "ri.AnimekaScene.executionMode",
             "status": {
               "type": "active"
             },
@@ -1994,43 +2143,67 @@
               "type": "string"
             },
             "displayName": "GovernanceStatus",
-            "rid": "ri.AnimekaStoryboard.governanceStatus",
+            "rid": "ri.AnimekaScene.governanceStatus",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isApproved": {
+          "isLocked": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsApproved",
-            "rid": "ri.AnimekaStoryboard.isApproved",
+            "displayName": "IsLocked",
+            "rid": "ri.AnimekaScene.isLocked",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "layoutStage": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "LayoutStage",
-            "rid": "ri.AnimekaStoryboard.layoutStage",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.AnimekaScene.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "sceneNumber": {
+          "repositoryAnchorId": {
             "dataType": {
-              "type": "integer"
+              "type": "string"
             },
-            "displayName": "SceneNumber",
-            "rid": "ri.AnimekaStoryboard.sceneNumber",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.AnimekaScene.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "sceneTitle": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "SceneTitle",
+            "rid": "ri.AnimekaScene.sceneTitle",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "totalDurationSeconds": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "TotalDurationSeconds",
+            "rid": "ri.AnimekaScene.totalDurationSeconds",
             "status": {
               "type": "active"
             },
@@ -2042,7 +2215,7 @@
               "type": "timestamp"
             },
             "displayName": "UpdatedAt",
-            "rid": "ri.AnimekaStoryboard.updatedAt",
+            "rid": "ri.AnimekaScene.updatedAt",
             "status": {
               "type": "active"
             },
@@ -2054,7 +2227,7 @@
               "type": "string"
             },
             "displayName": "ValidationDigest",
-            "rid": "ri.AnimekaStoryboard.validationDigest",
+            "rid": "ri.AnimekaScene.validationDigest",
             "status": {
               "type": "active"
             },
@@ -2062,59 +2235,402 @@
             "visibility": "NORMAL"
           }
         },
-        "rid": "ri.AnimekaStoryboard",
+        "rid": "ri.AnimekaScene",
         "status": "ACTIVE",
         "titleProperty": "entityId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "KotobaPublication": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {
+        "gov.DomainGovernedArtifact": {
+          "actionTypes": {},
+          "links": {},
+          "properties": {},
+          "propertiesV2": {}
+        }
+      },
+      "linkTypes": [
+        {
+          "apiName": "includedScenes",
+          "cardinality": "MANY",
+          "displayName": "includedScenes",
+          "linkTypeRid": "ri.KotobaPublication.publication-includes-scenes.AnimekaScene",
+          "objectTypeApiName": "AnimekaScene",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "KotobaPublication",
+        "datasources": [],
+        "description": "A published work or episode entry in the Kotoba TypeScript publication catalog targeting AT PDS.",
+        "displayName": "Kotoba Publication",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "entityId",
+        "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.KotobaPublication.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "cid": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Cid",
+            "rid": "ri.KotobaPublication.cid",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "createdAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "CreatedAt",
+            "rid": "ri.KotobaPublication.createdAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "egressPermitted": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "EgressPermitted",
+            "rid": "ri.KotobaPublication.egressPermitted",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "entityId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EntityId",
+            "rid": "ri.KotobaPublication.entityId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "executionMode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ExecutionMode",
+            "rid": "ri.KotobaPublication.executionMode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "governanceStatus": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "GovernanceStatus",
+            "rid": "ri.KotobaPublication.governanceStatus",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "isPublished": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "IsPublished",
+            "rid": "ri.KotobaPublication.isPublished",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.KotobaPublication.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "pdsDid": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "PdsDid",
+            "rid": "ri.KotobaPublication.pdsDid",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "publicationTitle": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "PublicationTitle",
+            "rid": "ri.KotobaPublication.publicationTitle",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "publishedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "PublishedAt",
+            "rid": "ri.KotobaPublication.publishedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.KotobaPublication.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "updatedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "UpdatedAt",
+            "rid": "ri.KotobaPublication.updatedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "validationDigest": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ValidationDigest",
+            "rid": "ri.KotobaPublication.validationDigest",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.KotobaPublication",
+        "status": "ACTIVE",
+        "titleProperty": "entityId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "animekaProductionPipelineGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "animekaProductionPipelineGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.animeka-production-pipeline-to-repository-anchor.AnimekaCut",
+          "objectTypeApiName": "AnimekaCut",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.gov.RepositoryAnchor",
+        "status": "ACTIVE",
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "animekaProductionPipelineDomainItems",
+          "cardinality": "MANY",
+          "displayName": "animekaProductionPipelineDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.animeka-production-pipeline-to-canonical-parent.AnimekaCut",
+          "objectTypeApiName": "AnimekaCut",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
       },
       "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "cloudItonamiAppItonamiAnimeka",
-    "description": "Ontology for the 12-stage anime production pipeline where the cut (shot) is the atomic unit, covering actors, scripts, storyboards, cuts, and review workflows.",
-    "displayName": "Animeka Production Ontology",
+    "description": "Ontology for the 12-stage anime production pipeline (原作→脚本→絵コンテ→レイアウト→原画→動画→色指定→仕上げ→背景→撮影→編集→音響) with cut-level atom tracking, actor roster management, and Kotoba publication catalog.",
+    "displayName": "Animeka Production Pipeline Ontology",
     "rid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-animeka-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },

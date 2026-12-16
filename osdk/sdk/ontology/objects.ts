@@ -1,6 +1,8 @@
 export { AnimekaActor } from './objects/AnimekaActor.js';
 export { AnimekaCut } from './objects/AnimekaCut.js';
-export { AnimekaPipelineStage } from './objects/AnimekaPipelineStage.js';
-export { AnimekaReview } from './objects/AnimekaReview.js';
-export { AnimekaScript } from './objects/AnimekaScript.js';
-export { AnimekaStoryboard } from './objects/AnimekaStoryboard.js';
+export { AnimekaPipelineBoard } from './objects/AnimekaPipelineBoard.js';
+export { AnimekaReviewRoom } from './objects/AnimekaReviewRoom.js';
+export { AnimekaScene } from './objects/AnimekaScene.js';
+export { RepositoryAnchor } from './objects/RepositoryAnchor.js';
+export { KotobaPublication } from './objects/KotobaPublication.js';
+export { SekaiShushuDomain } from './objects/SekaiShushuDomain.js';

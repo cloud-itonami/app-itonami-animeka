@@ -15,32 +15,53 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace AnimekaReview {
+export namespace AnimekaPipelineBoard {
   export type PropertyKeys =
-    | 'approvalLevel'
+    | 'activeCuts'
+    | 'boardName'
+    | 'canonicalTargetId'
+    | 'completedCuts'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'reviewedAt'
-    | 'reviewerName'
-    | 'reviewNotes'
-    | 'targetType'
+    | 'isArchived'
+    | 'lastSyncedAt'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly reviewedCuts: $SingleLinkAccessor<AnimekaCut>;
+    readonly trackedCuts: AnimekaCut.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ApprovalLevel'
+     *   display name: 'ActiveCuts'
      */
-    readonly approvalLevel: $PropType['string'] | undefined;
+    readonly activeCuts: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'BoardName'
+     */
+    readonly boardName: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CompletedCuts'
+     */
+    readonly completedCuts: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -74,27 +95,27 @@ export namespace AnimekaReview {
     /**
      *   property status: active
      *
-     *   display name: 'ReviewedAt'
+     *   display name: 'IsArchived'
      */
-    readonly reviewedAt: $PropType['timestamp'] | undefined;
+    readonly isArchived: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ReviewerName'
+     *   display name: 'LastSyncedAt'
      */
-    readonly reviewerName: $PropType['string'] | undefined;
+    readonly lastSyncedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ReviewNotes'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly reviewNotes: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TargetType'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly targetType: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -110,35 +131,35 @@ export namespace AnimekaReview {
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<AnimekaReview, AnimekaReview.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<AnimekaPipelineBoard, AnimekaPipelineBoard.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof AnimekaReview.Props = keyof AnimekaReview.Props,
-  > = $Osdk.Instance<AnimekaReview, OPTIONS, K>;
+    K extends keyof AnimekaPipelineBoard.Props = keyof AnimekaPipelineBoard.Props,
+  > = $Osdk.Instance<AnimekaPipelineBoard, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof AnimekaReview.Props = keyof AnimekaReview.Props,
+    K extends keyof AnimekaPipelineBoard.Props = keyof AnimekaPipelineBoard.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface AnimekaReview extends $ObjectTypeDefinition {
+export interface AnimekaPipelineBoard extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'AnimekaReview';
+  apiName: 'AnimekaPipelineBoard';
   primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: AnimekaReview.ObjectSet;
-    props: AnimekaReview.Props;
-    linksType: AnimekaReview.Links;
-    strictProps: AnimekaReview.StrictProps;
+    objectSet: AnimekaPipelineBoard.ObjectSet;
+    props: AnimekaPipelineBoard.Props;
+    linksType: AnimekaPipelineBoard.Links;
+    strictProps: AnimekaPipelineBoard.StrictProps;
     requiredProps: 'entityId';
-    apiName: 'AnimekaReview';
-    description: 'A review session or review record for cuts, scripts, or storyboards within the ReviewRoom workflow.';
-    displayName: 'Animeka Review';
+    apiName: 'AnimekaPipelineBoard';
+    description: 'A Kanban-style board tracking cut progression through the 12-stage pipeline.';
+    displayName: 'Pipeline Board';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -146,13 +167,13 @@ export interface AnimekaReview extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      reviewedCuts: $ObjectMetadata.Link<AnimekaCut, false>;
+      trackedCuts: $ObjectMetadata.Link<AnimekaCut, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -161,9 +182,27 @@ export interface AnimekaReview extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ApprovalLevel'
+       *   display name: 'ActiveCuts'
        */
-      approvalLevel: $PropertyDef<'string', 'nullable', 'single'>;
+      activeCuts: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'BoardName'
+       */
+      boardName: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CompletedCuts'
+       */
+      completedCuts: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -197,27 +236,27 @@ export interface AnimekaReview extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ReviewedAt'
+       *   display name: 'IsArchived'
        */
-      reviewedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      isArchived: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ReviewerName'
+       *   display name: 'LastSyncedAt'
        */
-      reviewerName: $PropertyDef<'string', 'nullable', 'single'>;
+      lastSyncedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ReviewNotes'
+       *   display name: 'OntologyVerificationState'
        */
-      reviewNotes: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TargetType'
+       *   display name: 'RepositoryAnchorId'
        */
-      targetType: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -231,7 +270,7 @@ export interface AnimekaReview extends $ObjectTypeDefinition {
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
     };
-    rid: 'ri.AnimekaReview';
+    rid: 'ri.AnimekaPipelineBoard';
     status: 'ACTIVE';
     titleProperty: 'entityId';
     type: 'object';
@@ -239,13 +278,13 @@ export interface AnimekaReview extends $ObjectTypeDefinition {
   };
 }
 
-export const AnimekaReview = {
+export const AnimekaPipelineBoard = {
   type: 'object',
-  apiName: 'AnimekaReview',
+  apiName: 'AnimekaPipelineBoard',
   osdkMetadata: $osdkMetadata,
   primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.AnimekaReview',
+    rid: 'ri.AnimekaPipelineBoard',
   },
-} satisfies AnimekaReview & { internalDoNotUseMetadata: { rid: string } } as AnimekaReview;
+} satisfies AnimekaPipelineBoard & { internalDoNotUseMetadata: { rid: string } } as AnimekaPipelineBoard;

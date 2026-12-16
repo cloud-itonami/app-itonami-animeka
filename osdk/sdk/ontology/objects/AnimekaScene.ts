@@ -2,6 +2,7 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { AnimekaCut } from './AnimekaCut.js';
+import type { KotobaPublication } from './KotobaPublication.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -15,32 +16,35 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace AnimekaPipelineStage {
+export namespace AnimekaScene {
   export type PropertyKeys =
-    | 'completedCount'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
+    | 'episodeNumber'
     | 'executionMode'
     | 'governanceStatus'
-    | 'graphId'
-    | 'isActive'
-    | 'stageName'
-    | 'stageOrder'
+    | 'isLocked'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'sceneTitle'
+    | 'totalDurationSeconds'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly cut: AnimekaCut.ObjectSet;
+    readonly cuts: AnimekaCut.ObjectSet;
+    readonly parentPublication: $SingleLinkAccessor<KotobaPublication>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CompletedCount'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly completedCount: $PropType['integer'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -62,6 +66,12 @@ export namespace AnimekaPipelineStage {
     /**
      *   property status: active
      *
+     *   display name: 'EpisodeNumber'
+     */
+    readonly episodeNumber: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -74,27 +84,33 @@ export namespace AnimekaPipelineStage {
     /**
      *   property status: active
      *
-     *   display name: 'GraphId'
+     *   display name: 'IsLocked'
      */
-    readonly graphId: $PropType['string'] | undefined;
+    readonly isLocked: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IsActive'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isActive: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'StageName'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly stageName: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'StageOrder'
+     *   display name: 'SceneTitle'
      */
-    readonly stageOrder: $PropType['integer'] | undefined;
+    readonly sceneTitle: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TotalDurationSeconds'
+     */
+    readonly totalDurationSeconds: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -110,35 +126,35 @@ export namespace AnimekaPipelineStage {
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<AnimekaPipelineStage, AnimekaPipelineStage.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<AnimekaScene, AnimekaScene.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof AnimekaPipelineStage.Props = keyof AnimekaPipelineStage.Props,
-  > = $Osdk.Instance<AnimekaPipelineStage, OPTIONS, K>;
+    K extends keyof AnimekaScene.Props = keyof AnimekaScene.Props,
+  > = $Osdk.Instance<AnimekaScene, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof AnimekaPipelineStage.Props = keyof AnimekaPipelineStage.Props,
+    K extends keyof AnimekaScene.Props = keyof AnimekaScene.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface AnimekaPipelineStage extends $ObjectTypeDefinition {
+export interface AnimekaScene extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'AnimekaPipelineStage';
+  apiName: 'AnimekaScene';
   primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: AnimekaPipelineStage.ObjectSet;
-    props: AnimekaPipelineStage.Props;
-    linksType: AnimekaPipelineStage.Links;
-    strictProps: AnimekaPipelineStage.StrictProps;
+    objectSet: AnimekaScene.ObjectSet;
+    props: AnimekaScene.Props;
+    linksType: AnimekaScene.Links;
+    strictProps: AnimekaScene.StrictProps;
     requiredProps: 'entityId';
-    apiName: 'AnimekaPipelineStage';
-    description: 'A stage in the 12-stage anime production pipeline (原作 → 脚本 → 絵コンテ → レイアウト → 原画 → 動画 → 色指定 → 仕上げ → 背景 → 撮影 → 編集 → 音響).';
-    displayName: 'Animeka Pipeline Stage';
+    apiName: 'AnimekaScene';
+    description: 'A higher-level grouping of cuts, representing a narrative scene within an episode.';
+    displayName: 'Scene';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -146,13 +162,14 @@ export interface AnimekaPipelineStage extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      cut: $ObjectMetadata.Link<AnimekaCut, true>;
+      cuts: $ObjectMetadata.Link<AnimekaCut, true>;
+      parentPublication: $ObjectMetadata.Link<KotobaPublication, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -161,9 +178,9 @@ export interface AnimekaPipelineStage extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CompletedCount'
+       *   display name: 'CanonicalTargetId'
        */
-      completedCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -185,6 +202,12 @@ export interface AnimekaPipelineStage extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'EpisodeNumber'
+       */
+      episodeNumber: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -197,27 +220,33 @@ export interface AnimekaPipelineStage extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'GraphId'
+       *   display name: 'IsLocked'
        */
-      graphId: $PropertyDef<'string', 'nullable', 'single'>;
+      isLocked: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IsActive'
+       *   display name: 'OntologyVerificationState'
        */
-      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'StageName'
+       *   display name: 'RepositoryAnchorId'
        */
-      stageName: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'StageOrder'
+       *   display name: 'SceneTitle'
        */
-      stageOrder: $PropertyDef<'integer', 'nullable', 'single'>;
+      sceneTitle: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TotalDurationSeconds'
+       */
+      totalDurationSeconds: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -231,7 +260,7 @@ export interface AnimekaPipelineStage extends $ObjectTypeDefinition {
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
     };
-    rid: 'ri.AnimekaPipelineStage';
+    rid: 'ri.AnimekaScene';
     status: 'ACTIVE';
     titleProperty: 'entityId';
     type: 'object';
@@ -239,13 +268,13 @@ export interface AnimekaPipelineStage extends $ObjectTypeDefinition {
   };
 }
 
-export const AnimekaPipelineStage = {
+export const AnimekaScene = {
   type: 'object',
-  apiName: 'AnimekaPipelineStage',
+  apiName: 'AnimekaScene',
   osdkMetadata: $osdkMetadata,
   primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.AnimekaPipelineStage',
+    rid: 'ri.AnimekaScene',
   },
-} satisfies AnimekaPipelineStage & { internalDoNotUseMetadata: { rid: string } } as AnimekaPipelineStage;
+} satisfies AnimekaScene & { internalDoNotUseMetadata: { rid: string } } as AnimekaScene;

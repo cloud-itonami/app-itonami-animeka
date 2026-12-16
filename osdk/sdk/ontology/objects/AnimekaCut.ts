@@ -1,10 +1,12 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { AnimekaStoryboard } from './AnimekaStoryboard.js';
-import type { AnimekaReview } from './AnimekaReview.js';
+import type { AnimekaScene } from './AnimekaScene.js';
 import type { AnimekaActor } from './AnimekaActor.js';
-import type { AnimekaPipelineStage } from './AnimekaPipelineStage.js';
+import type { AnimekaPipelineBoard } from './AnimekaPipelineBoard.js';
+import type { AnimekaReviewRoom } from './AnimekaReviewRoom.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -20,6 +22,7 @@ import type {
 
 export namespace AnimekaCut {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'cutNumber'
     | 'durationSeconds'
@@ -28,19 +31,30 @@ export namespace AnimekaCut {
     | 'executionMode'
     | 'frameCount'
     | 'governanceStatus'
-    | 'ipfsCid'
-    | 'reviewStatus'
+    | 'isApproved'
+    | 'lastModifiedAt'
+    | 'ontologyVerificationState'
+    | 'pipelineStage'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly appearingCuts: $SingleLinkAccessor<AnimekaActor>;
-    readonly governingStages: $SingleLinkAccessor<AnimekaPipelineStage>;
-    readonly review: AnimekaReview.ObjectSet;
-    readonly storyboard: AnimekaStoryboard.ObjectSet;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly evaluatingRoom: $SingleLinkAccessor<AnimekaReviewRoom>;
+    readonly parentScene: $SingleLinkAccessor<AnimekaScene>;
+    readonly processingActor: $SingleLinkAccessor<AnimekaActor>;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
+    readonly trackingBoard: $SingleLinkAccessor<AnimekaPipelineBoard>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -92,15 +106,33 @@ export namespace AnimekaCut {
     /**
      *   property status: active
      *
-     *   display name: 'IpfsCid'
+     *   display name: 'IsApproved'
      */
-    readonly ipfsCid: $PropType['string'] | undefined;
+    readonly isApproved: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ReviewStatus'
+     *   display name: 'LastModifiedAt'
      */
-    readonly reviewStatus: $PropType['string'] | undefined;
+    readonly lastModifiedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'PipelineStage'
+     */
+    readonly pipelineStage: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -143,8 +175,8 @@ export interface AnimekaCut extends $ObjectTypeDefinition {
     strictProps: AnimekaCut.StrictProps;
     requiredProps: 'entityId';
     apiName: 'AnimekaCut';
-    description: 'The atomic production unit — a single shot or cut — containing frames, video, and metadata within the pipeline.';
-    displayName: 'Animeka Cut';
+    description: 'The atomic unit of anime production — a single shot or frame sequence, not a manga page/panel.';
+    displayName: 'Cut (Shot)';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -152,21 +184,29 @@ export interface AnimekaCut extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      appearingCuts: $ObjectMetadata.Link<AnimekaActor, false>;
-      governingStages: $ObjectMetadata.Link<AnimekaPipelineStage, false>;
-      review: $ObjectMetadata.Link<AnimekaReview, true>;
-      storyboard: $ObjectMetadata.Link<AnimekaStoryboard, true>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      evaluatingRoom: $ObjectMetadata.Link<AnimekaReviewRoom, false>;
+      parentScene: $ObjectMetadata.Link<AnimekaScene, false>;
+      processingActor: $ObjectMetadata.Link<AnimekaActor, false>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
+      trackingBoard: $ObjectMetadata.Link<AnimekaPipelineBoard, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -218,15 +258,33 @@ export interface AnimekaCut extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IpfsCid'
+       *   display name: 'IsApproved'
        */
-      ipfsCid: $PropertyDef<'string', 'nullable', 'single'>;
+      isApproved: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ReviewStatus'
+       *   display name: 'LastModifiedAt'
        */
-      reviewStatus: $PropertyDef<'string', 'nullable', 'single'>;
+      lastModifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'PipelineStage'
+       */
+      pipelineStage: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

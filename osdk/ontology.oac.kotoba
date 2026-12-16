@@ -2,115 +2,135 @@
 ; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
 ; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
 
-(ontology cloud.itonami.animekaproduction.ontology
+(ontology cloud.itonami.animekaproductionpipeline.ontology
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "cloud-itonami/app-itonami-animeka")
-  (:iri-base "https://itonami.cloud/ns/animeka-production#")
+  (:iri-base "https://itonami.cloud/ns/animeka-production-pipeline#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
-  (class :animeka-production/AnimekaActor
+  (class :animeka-production-pipeline/AnimekaCut
     (:extends [:kotoba/Resource])
-    (:implements [:animeka-production/DomainGovernedArtifact])
-    (:primary-key :animeka-production/entityId)
-    (:required [:animeka-production/entityId :animeka-production/actorName :animeka-production/procartId :animeka-production/voiceActor :animeka-production/isActive])
-    (:invariant "A cut must belong to exactly one storyboard and must have a non-zero frameCount.")
-    (:meaning "Atomic production unit"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :animeka-production-pipeline/entityId)
+    (:required [:animeka-production-pipeline/entityId :animeka-production-pipeline/cutNumber :animeka-production-pipeline/frameCount :animeka-production-pipeline/durationSeconds :animeka-production-pipeline/pipelineStage :animeka-production-pipeline/isApproved :animeka-production-pipeline/lastModifiedAt])
+    (:invariant "Every AnimekaCut must have frameCount >= 1 and must not be subdivided into sub-cuts.")
+    (:meaning "Domain invariant enforcing that a cut is the smallest production unit, never a page or panel."))
 
-  (class :animeka-production/AnimekaScript
+  (class :animeka-production-pipeline/AnimekaActor
     (:extends [:kotoba/Resource])
-    (:implements [:animeka-production/DomainGovernedArtifact])
-    (:primary-key :animeka-production/entityId)
-    (:required [:animeka-production/entityId :animeka-production/scriptTitle :animeka-production/sourceWork :animeka-production/stage :animeka-production/revisionCount :animeka-production/lastModified])
-    (:invariant "Pipeline stages must follow the canonical 12-stage order from 原作 through 音響 with no stage skipped.")
-    (:meaning "Ordered stage progression"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :animeka-production-pipeline/entityId)
+    (:required [:animeka-production-pipeline/entityId :animeka-production-pipeline/actorName :animeka-production-pipeline/graphId :animeka-production-pipeline/isActive :animeka-production-pipeline/testCoverage :animeka-production-pipeline/registeredAt])
+    (:invariant "An AnimekaActor must have a non-empty graphId and no two actors may share the same graphId.")
+    (:meaning "Ensures each production actor maps to exactly one LangGraph StateGraph."))
 
-  (class :animeka-production/AnimekaCut
+  (class :animeka-production-pipeline/AnimekaScene
     (:extends [:kotoba/Resource])
-    (:implements [:animeka-production/DomainGovernedArtifact])
-    (:primary-key :animeka-production/entityId)
-    (:required [:animeka-production/entityId :animeka-production/cutNumber :animeka-production/frameCount :animeka-production/durationSeconds :animeka-production/ipfsCid :animeka-production/reviewStatus])
-    (:invariant "Each AnimekaActor must have a valid procartId linking to its ProCart character definition.")
-    (:meaning "Character identity binding"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :animeka-production-pipeline/entityId)
+    (:required [:animeka-production-pipeline/entityId :animeka-production-pipeline/sceneTitle :animeka-production-pipeline/episodeNumber :animeka-production-pipeline/totalDurationSeconds :animeka-production-pipeline/isLocked])
+    (:invariant "A KotobaPublication with isPublished=true must have both a valid pdsDid and cid.")
+    (:meaning "Guarantees Kotoba publications are bound to valid AT Protocol identifiers."))
 
-  (class :animeka-production/AnimekaStoryboard
+  (class :animeka-production-pipeline/KotobaPublication
     (:extends [:kotoba/Resource])
-    (:implements [:animeka-production/DomainGovernedArtifact])
-    (:primary-key :animeka-production/entityId)
-    (:required [:animeka-production/entityId :animeka-production/sceneNumber :animeka-production/layoutStage :animeka-production/cutCount :animeka-production/isApproved])
-    (:invariant "A cut cannot advance to the next pipeline stage unless it has an associated review with approvalLevel of approved.")
-    (:meaning "Quality control gate"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :animeka-production-pipeline/entityId)
+    (:required [:animeka-production-pipeline/entityId :animeka-production-pipeline/publicationTitle :animeka-production-pipeline/pdsDid :animeka-production-pipeline/cid :animeka-production-pipeline/isPublished :animeka-production-pipeline/publishedAt])
+    (:invariant "An AnimekaCut's pipelineStage may only advance forward through the ordered stage list, never regress.")
+    (:meaning "Enforces forward-only progression through the 12-stage pipeline."))
 
-  (class :animeka-production/AnimekaReview
+  (class :animeka-production-pipeline/AnimekaPipelineBoard
     (:extends [:kotoba/Resource])
-    (:implements [:animeka-production/DomainGovernedArtifact])
-    (:primary-key :animeka-production/entityId)
-    (:required [:animeka-production/entityId :animeka-production/reviewerName :animeka-production/targetType :animeka-production/approvalLevel :animeka-production/reviewNotes :animeka-production/reviewedAt])
-    (:invariant "Every cut with rendered media must have a valid ipfsCid pointing to its content on IPFS.")
-    (:meaning "Distributed media reference"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :animeka-production-pipeline/entityId)
+    (:required [:animeka-production-pipeline/entityId :animeka-production-pipeline/boardName :animeka-production-pipeline/activeCuts :animeka-production-pipeline/completedCuts :animeka-production-pipeline/isArchived :animeka-production-pipeline/lastSyncedAt])
+    (:invariant "An AnimekaReviewRoom with isSessionOpen=true must have at least one registered AnimekaActor linked via actorProcessesCuts.")
+    (:meaning "Ensures review sessions have sufficient actor participation before approval."))
 
-  (class :animeka-production/AnimekaPipelineStage
+  (class :animeka-production-pipeline/AnimekaReviewRoom
     (:extends [:kotoba/Resource])
-    (:implements [:animeka-production/DomainGovernedArtifact])
-    (:primary-key :animeka-production/entityId)
-    (:required [:animeka-production/entityId :animeka-production/stageName :animeka-production/stageOrder :animeka-production/graphId :animeka-production/isActive :animeka-production/completedCount])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :animeka-production-pipeline/entityId)
+    (:required [:animeka-production-pipeline/entityId :animeka-production-pipeline/reviewSessionName :animeka-production-pipeline/cutsUnderReview :animeka-production-pipeline/approvalRate :animeka-production-pipeline/isSessionOpen :animeka-production-pipeline/openedAt])
     (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
-    (:meaning "A stage in the 12-stage anime production pipeline (原作 → 脚本 → 絵コンテ → レイアウト → 原画 → 動画 → 色指定 → 仕上げ → 背景 → 撮影 → 編集 → 音響)."))
+    (:meaning "A review session where cuts are evaluated by production actors before approval."))
 
-  (relation :animeka-production/cutBelongsToStoryboard
-    (:from :animeka-production/AnimekaCut)
-    (:to :animeka-production/AnimekaStoryboard)
-    (:foreign-key :animeka-production/entityId))
+  (relation :animeka-production-pipeline/sceneContainsCuts
+    (:from :animeka-production-pipeline/AnimekaScene)
+    (:to :animeka-production-pipeline/AnimekaCut)
+    (:foreign-key :animeka-production-pipeline/entityId))
 
-  (relation :animeka-production/cutReviewedBy
-    (:from :animeka-production/AnimekaCut)
-    (:to :animeka-production/AnimekaReview)
-    (:foreign-key :animeka-production/entityId))
+  (relation :animeka-production-pipeline/actorProcessesCuts
+    (:from :animeka-production-pipeline/AnimekaActor)
+    (:to :animeka-production-pipeline/AnimekaCut)
+    (:foreign-key :animeka-production-pipeline/entityId))
 
-  (relation :animeka-production/actorAppearsInCut
-    (:from :animeka-production/AnimekaActor)
-    (:to :animeka-production/AnimekaCut)
-    (:foreign-key :animeka-production/entityId))
+  (relation :animeka-production-pipeline/boardTracksCuts
+    (:from :animeka-production-pipeline/AnimekaPipelineBoard)
+    (:to :animeka-production-pipeline/AnimekaCut)
+    (:foreign-key :animeka-production-pipeline/entityId))
 
-  (relation :animeka-production/scriptDecomposedIntoStoryboard
-    (:from :animeka-production/AnimekaScript)
-    (:to :animeka-production/AnimekaStoryboard)
-    (:foreign-key :animeka-production/entityId))
+  (relation :animeka-production-pipeline/publicationIncludesScenes
+    (:from :animeka-production-pipeline/KotobaPublication)
+    (:to :animeka-production-pipeline/AnimekaScene)
+    (:foreign-key :animeka-production-pipeline/entityId))
 
-  (relation :animeka-production/pipelineStageGovernsCut
-    (:from :animeka-production/AnimekaPipelineStage)
-    (:to :animeka-production/AnimekaCut)
-    (:foreign-key :animeka-production/entityId))
+  (relation :animeka-production-pipeline/reviewRoomEvaluatesCuts
+    (:from :animeka-production-pipeline/AnimekaReviewRoom)
+    (:to :animeka-production-pipeline/AnimekaCut)
+    (:foreign-key :animeka-production-pipeline/entityId))
 
-  (action :animeka-production/approve-cut
-    (:target :animeka-production/AnimekaCut)
+  (cross-relation :animeka-production-pipeline/animekaProductionPipelineToRepositoryAnchor
+    (:from :animeka-production-pipeline/AnimekaCut)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :animeka-production-pipeline/repositoryAnchorId))
+
+  (cross-relation :animeka-production-pipeline/animekaProductionPipelineToCanonicalParent
+    (:from :animeka-production-pipeline/AnimekaCut)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :animeka-production-pipeline/canonicalTargetId))
+
+  (action :animeka-production-pipeline/approve-cut
+    (:target :animeka-production-pipeline/AnimekaCut)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Marks a cut as approved after review, advancing it to the next pipeline stage."))
+    (:meaning "Marks a cut as approved after passing review, advancing it to the next pipeline stage."))
 
-  (action :animeka-production/assign-actor-to-cut
-    (:target :animeka-production/AnimekaCut)
+  (action :animeka-production-pipeline/register-actor
+    (:target :animeka-production-pipeline/AnimekaActor)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Links a character actor to a specific cut for rendering and voice recording."))
+    (:meaning "Registers a new LangGraph StateGraph actor into the production roster."))
 
-  (action :animeka-production/submit-script-revision
-    (:target :animeka-production/AnimekaScript)
+  (action :animeka-production-pipeline/publish-kotoba-work
+    (:target :animeka-production-pipeline/KotobaPublication)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Creates a new revision of a script and increments the revision count."))
+    (:meaning "Pushes a completed work or episode to the AT Protocol PDS via the Kotoba catalog."))
 
-  (action :animeka-production/complete-pipeline-stage
-    (:target :animeka-production/AnimekaPipelineStage)
+  (action :animeka-production-pipeline/open-review-session
+    (:target :animeka-production-pipeline/AnimekaReviewRoom)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Marks all artifacts in a pipeline stage as completed and advances to the next stage."))
+    (:meaning "Opens a new review room session for evaluating pending cuts."))
 
-  (action :animeka-production/flag-cut-for-review
-    (:target :animeka-production/AnimekaCut)
+  (action :animeka-production-pipeline/sync-pipeline-board
+    (:target :animeka-production-pipeline/AnimekaPipelineBoard)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Flags a cut for review in the ReviewRoom, setting its review status to pending."))
+    (:meaning "Synchronizes the pipeline board state with the current cut statuses across all stages."))
 
 )

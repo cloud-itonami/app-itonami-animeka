@@ -1,0 +1,54 @@
+; Markdown Documentation OaC Manifest for cloud-itonami/app-itonami-animeka
+; Metadata + SHA-256 index only (full-text-held: false, ADR-0093 safe).
+
+(ontology cloud.itonami.animekaproductionpipeline.docs
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:authority "cloud-itonami/app-itonami-animeka")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba"])
+  (:md-count 7)
+  (:full-text-held false)
+
+  (instance :gov/DocumentationArtifact :md/doc-1
+    (:md/path "AGENTS.md")
+    (:md/role :doc)
+    (:md/bytes 13721)
+    (:md/sha256 "d273999733e60f8fcd6ecd3070716a6fd3d8beb6b0d308ff05929ec9011fe572"))
+
+  (instance :gov/DocumentationArtifact :md/doc-2
+    (:md/path "MIGRATION-TODO.md")
+    (:md/role :doc)
+    (:md/bytes 3087)
+    (:md/sha256 "c2def7809ac87938c704df3b3d2744ad1dc9a8fa9f4fc3414782627c19d3fbdc"))
+
+  (instance :gov/DocumentationArtifact :md/doc-3
+    (:md/path "README.md")
+    (:md/role :readme)
+    (:md/bytes 4463)
+    (:md/sha256 "3ea1a6de6ba54d879d64b6941d4b0cca55db8a69ab5492c3ab3de6cc9db927a8"))
+
+  (instance :gov/DocumentationArtifact :md/doc-4
+    (:md/path "apk-vm/README.md")
+    (:md/role :readme)
+    (:md/bytes 895)
+    (:md/sha256 "d545b5a7048e72f6ea80d323badcbf73175e68d78d7c8d6c53fd9a30c7e12892"))
+
+  (instance :gov/DocumentationArtifact :md/doc-5
+    (:md/path "app/README.md")
+    (:md/role :readme)
+    (:md/bytes 7495)
+    (:md/sha256 "adcf99044d6d644978d65a3ab86d32e03f08b661ba1d869c3d547053b563b392"))
+
+  (instance :gov/DocumentationArtifact :md/doc-6
+    (:md/path "docs/operator-quickstart.md")
+    (:md/role :doc)
+    (:md/bytes 4240)
+    (:md/sha256 "2bd4d86f3997ef3568cbddf449a7679f095ac390fc7cdeaf1d92c99a24ee6776"))
+
+  (instance :gov/DocumentationArtifact :md/doc-7
+    (:md/path "lg/AGENTS.md")
+    (:md/role :doc)
+    (:md/bytes 6958)
+    (:md/sha256 "e41f3310e5698aa8e4ba58fc8e9e0872d9f424e00b4a507861ed6da3796832c5"))
+
+)
