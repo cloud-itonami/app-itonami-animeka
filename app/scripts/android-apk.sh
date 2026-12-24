@@ -1,9 +1,12 @@
 #!/bin/sh
-# Build the debug Android APK (aarch64) for the animeka app.
-# Requires: Android SDK + NDK 27, JDK 21, Rust target aarch64-linux-android.
+# Build the Android APK for the animeka app, for arm64 devices and x86_64 PCs:
+# a debug APK, or with --release the unsigned release APK (signed on the release host, never here).
+# Requires: Android SDK + NDK 27, JDK 21, Rust targets aarch64-linux-android and x86_64-linux-android.
 # Env is set by the caller (see README: PATH cargo-first, JAVA_HOME JDK21,
 # ANDROID_HOME, NDK_HOME). Do NOT run /usr/libexec/java_home (empty here).
 set -eu
+mode=debug; apk_name=app-universal-debug.apk
+if [ "${1:-}" = "--release" ]; then mode=release; apk_name=app-universal-release-unsigned.apk; fi
 root=$(cd "$(dirname "$0")/.." && pwd)
 : "${ANDROID_HOME:=$HOME/Library/Android/sdk}"
 if [ -z "${NDK_HOME:-}" ]; then NDK_HOME=$(ls -d "$ANDROID_HOME"/ndk/* | sort | tail -1); fi
@@ -44,8 +47,10 @@ fi
 sed "s/^package __PACKAGE__\$/package $pkg/" "$root/android/MainActivity.kt" > "$activity"
 # AGP packages incrementally into the old APK; start from none.
 rm -rf "$root/src-tauri/gen/android/app/build/outputs/apk" "$root/src-tauri/gen/android/app/build/intermediates/apk"
-node_modules/.bin/tauri android build --debug --apk --target aarch64 --ci
-apk="$root/src-tauri/gen/android/app/build/outputs/apk/universal/debug/app-universal-debug.apk"
+# Both targets: an APK with arm64 code only does not start on an x86_64 PC (AWAI-4687).
+if [ "$mode" = release ]; then set --; else set -- --debug; fi
+node_modules/.bin/tauri android build "$@" --apk --target aarch64 --target x86_64 --ci
+apk="$root/src-tauri/gen/android/app/build/outputs/apk/universal/$mode/$apk_name"
 test -f "$apk"
 # The merged manifest must ASK for INTERNET (WebView fetch to the Worker +
 # PDS). Unlike the offline series apps it is intentionally not removed.
