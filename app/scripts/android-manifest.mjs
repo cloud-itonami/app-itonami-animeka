@@ -1,5 +1,5 @@
 // Prepare the AndroidManifest.xml that `tauri android init` generates, for the
-// APK that scripts/android-apk.sh builds:
+// APK that scripts/android-apk.mts builds:
 // - the main activity must list uiMode in android:configChanges, so a theme
 //   switch reaches MainActivity.onConfigurationChanged instead of recreating it.
 //
