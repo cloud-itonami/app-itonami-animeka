@@ -51,7 +51,7 @@ blob (camelCase) exactly like appview.
   (`did=anonymous` for legacy-trust autopilot blobs).
 - CSP (`src-tauri/tauri.conf.json`): `connect-src` lists only the animeka
   Worker, the alias host, the PDS and Tauri IPC — no `*`.
-- `INTERNET` is **required and kept** (`scripts/android-apk.sh` fails if the
+- `INTERNET` is **required and kept** (`scripts/android-apk.mts` fails if the
   merged manifest lacks it; `scripts/android-manifest.mjs` checks `uiMode`
   + `INTERNET` instead of removing anything). Do not copy the offline
   series `android-manifest.mjs` removal into this app.
@@ -69,14 +69,14 @@ cd app
 npm ci
 npm run build            # vite build → dist/ (Tauri frontendDist)
 npm test                 # build + node --test test/*.test.mjs
-npm run build:android    # scripts/android-apk.sh
+npm run build:android    # scripts/android-apk.mts
 ```
 
-`scripts/android-apk.sh` does a **fresh** `tauri android init --ci` every
+`scripts/android-apk.mts` does a **fresh** `tauri android init --ci` every
 run (`src-tauri/gen/android` is generated — never edited, never committed;
 delete it and re-init if corrupt), injects the committed
 `android/MainActivity.kt` by `tauri.conf.json` package id, then
-`node_modules/.bin/tauri android build --debug --apk --target aarch64 --ci`.
+`node_modules/.bin/tauri android build --debug --apk --target aarch64 --target x86_64 --ci`.
 `src-tauri/tauri.js` is the ESM shim that lets Gradle's `BuildTask.kt`
 (`node tauri android android-studio-script` from `src-tauri/`) resolve the
 CLI. Debug APK only — no store signing, no production deploy, no merge.
